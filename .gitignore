@@ -5,6 +5,7 @@ __pycache__/
 
 # Django
 db.sqlite3
+data/
 staticfiles/
 
 # Environment & secrets
