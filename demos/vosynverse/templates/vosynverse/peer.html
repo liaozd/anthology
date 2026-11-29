@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Peer Play · {{ media.title }} — VosynVerse Demo{% endblock %}
+{% block body_class %}vv{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'vosynverse/css/vv-theme.css' %}">
+
+<div class="d-flex justify-content-between align-items-start gap-2 my-3">
+  <div>
+    <h1 class="h4 mb-1"><span class="anth-gradient-text">Peer Play</span> · {{ media.title }}</h1>
+    <p class="text-secondary small mb-0">Session code <span class="anth-tag">{{ session.code }}</span> · Host {{ session.host_name }} · <span id="vvRoleBadge"></span></p>
+  </div>
+  <button class="btn btn-sm btn-outline-danger d-none" id="vvPeerEnd">End session</button>
+</div>
+
+<div class="position-relative my-3" id="vvStage"
+     data-peer-code="{{ session.code }}"
+     {% if media.type == "video" %}data-media-type="video"{% else %}data-media-type="audio"{% endif %}>
+  {% if media.type == "video" %}
+    <video id="vvPlayer" class="vv-player" controls playsinline preload="metadata" src="{{ media.source_url }}"></video>
+  {% else %}
+    <audio id="vvPlayer" class="w-100" controls preload="metadata" src="{{ media.source_url }}"></audio>
+  {% endif %}
+  <div class="vv-reaction-layer" id="vvReactionLayer"></div>
+  <div class="d-none position-absolute top-50 start-50 translate-middle" id="vvJoinOverlay" style="z-index: 10;">
+    <form class="card anth-card p-4 shadow" id="vvJoinForm" style="min-width: 18rem;">
+      <h2 class="h6 mb-2">Join session</h2>
+      <input type="text" class="form-control form-control-sm mb-3" id="vvJoinName"
+             placeholder="Your display name…" maxlength="40" autocomplete="off">
+      <button type="submit" class="btn btn-sm btn-anth-primary">Join</button>
+    </form>
+  </div>
+</div>
+
+<div class="d-flex gap-2 align-items-center flex-wrap my-3" id="vvEndedOverlayHost">
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-secondary vv-react" data-emoji="👍">👍</button>
+    <button class="btn btn-sm btn-outline-secondary vv-react" data-emoji="❤️">❤️</button>
+    <button class="btn btn-sm btn-outline-secondary vv-react" data-emoji="😂">😂</button>
+    <button class="btn btn-sm btn-outline-secondary vv-react" data-emoji="😮">😮</button>
+  </div>
+</div>
+
+<div class="anth-chat card anth-card my-3">
+  <div class="vv-chat-log" id="vvChatLog"></div>
+  <form class="border-top p-3 d-flex gap-2" id="vvChatForm">
+    <input type="text" class="form-control" id="vvChatInput" placeholder="Chat within this session…" autocomplete="off" maxlength="500">
+    <button type="submit" class="btn btn-anth-primary px-4 text-nowrap">Send</button>
+  </form>
+</div>
+
+<div class="alert alert-secondary d-none my-3" id="vvEndedOverlay">
+  This Peer Play session has ended. <a href="{% url 'vosynverse:media_detail' media.id %}">Back to the item</a>
+</div>
+
+<div class="d-flex gap-2 flex-wrap mb-2">
+  <a class="btn btn-sm btn-outline-secondary" href="{% url 'vosynverse:media_detail' media.id %}">← Back to item</a>
+</div>
+
+<script src="{% static 'vosynverse/js/vv-common.js' %}"></script>
+<script src="{% static 'vosynverse/js/vv-peer.js' %}" defer></script>
+{% endblock %}

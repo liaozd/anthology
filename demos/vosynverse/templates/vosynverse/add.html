@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Add content — VosynVerse Demo{% endblock %}
+{% block body_class %}vv{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'vosynverse/css/vv-theme.css' %}">
+
+<div class="row justify-content-center py-4">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card anth-card p-4">
+      <h1 class="h4 mb-1">Add content</h1>
+      <p class="text-secondary small mb-4">Reference media by URL (no file storage); for text items, paste the body directly.</p>
+      <form method="post" novalidate class="vv-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger py-2">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.type.id_for_label }}">Type</label>
+          {{ form.type }}
+          {% for error in form.type.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.title.id_for_label }}">Title</label>
+          {{ form.title }}
+          {% for error in form.title.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.summary.id_for_label }}">Summary</label>
+          {{ form.summary }}
+          {% for error in form.summary.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.source_url.id_for_label }}">Media URL (video/audio/image)</label>
+          {{ form.source_url }}
+          {% for error in form.source_url.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.text_body.id_for_label }}">Body (text items)</label>
+          {{ form.text_body }}
+          {% for error in form.text_body.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.transcript.id_for_label }}">{{ form.transcript.label }}</label>
+          {{ form.transcript }}
+          <div class="form-text">{{ form.transcript.help_text }}</div>
+          {% for error in form.transcript.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+        </div>
+        <button type="submit" class="btn btn-anth-primary w-100">Create item</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,212 @@
+/*
+ * VosynVerse brand-tone layer — scoped to demo pages via body.vv.
+ * Calibrated against vosyn.ai (navy + fuchsia→purple→blue waves, pink CTA)
+ * and dev.vosynverse.com (near-black, restrained chrome).
+ * Zero effect outside body.vv: the platform keeps its own theme.
+ */
+
+body.vv {
+  --anth-bg: #05070f;
+  --anth-accent-a: #d946ef;
+  --anth-accent-b: #3b82f6;
+  --anth-gradient: linear-gradient(135deg, #d946ef, #7c3aed 45%, #3b82f6);
+  --bs-link-color: #60a5fa;
+  --bs-link-hover-color: #93c5fd;
+  background:
+    radial-gradient(55rem 28rem at 85% -10%, rgba(217, 70, 239, 0.16), transparent 60%),
+    radial-gradient(45rem 22rem at -10% 25%, rgba(124, 58, 237, 0.14), transparent 55%),
+    var(--anth-bg);
+}
+
+/* Pink filled CTA with dark text — the marketing-site signature. */
+body.vv .btn-anth-primary {
+  background: linear-gradient(135deg, #f0abfc, #e879f9);
+  color: #1e102e;
+}
+
+body.vv .btn-anth-primary:hover,
+body.vv .btn-anth-primary:focus {
+  color: #1e102e;
+  filter: brightness(1.08);
+}
+
+body.vv .anth-card-hover:hover {
+  border-color: rgba(217, 70, 239, 0.55);
+  box-shadow: 0 12px 32px -12px rgba(217, 70, 239, 0.35);
+}
+
+body.vv .anth-tag {
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+/* --- Media library --- */
+
+.vv-type-badge {
+  font-family: var(--anth-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid;
+}
+
+.vv-type-video { color: #f0abfc; border-color: rgba(240, 171, 252, 0.4); }
+.vv-type-audio { color: #93c5fd; border-color: rgba(147, 197, 253, 0.4); }
+.vv-type-text  { color: #86efac; border-color: rgba(134, 239, 172, 0.4); }
+.vv-type-image { color: #fcd34d; border-color: rgba(252, 211, 77, 0.4); }
+
+/* Hero chip row on the library home */
+.vv-chip {
+  font-family: var(--anth-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  color: var(--anth-text-dim);
+  border: 1px solid var(--anth-border);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  background: var(--anth-surface);
+}
+
+.vv-chip b, .vv-chip strong {
+  color: var(--anth-accent-a);
+  font-weight: 600;
+}
+
+.vv-player {
+  width: 100%;
+  border-radius: 0.9rem;
+  background: #000;
+  border: 1px solid var(--anth-border);
+}
+
+.vv-card-thumb {
+  width: 100%;
+  height: 8.5rem;
+  object-fit: cover;
+  display: block;
+}
+
+/* Peer Play reaction pills */
+.vv-react {
+  border-radius: 999px;
+  font-size: 1.05rem;
+  padding: 0.3rem 0.95rem;
+}
+
+.vv-react:hover {
+  border-color: rgba(217, 70, 239, 0.55);
+  background: rgba(217, 70, 239, 0.08);
+}
+
+/* Add-content form: stacked labels + full-width controls */
+.vv-form label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--bs-heading-color);
+}
+
+.vv-form input[type="text"],
+.vv-form input[type="url"],
+.vv-form select,
+.vv-form textarea {
+  width: 100%;
+}
+
+.vv-reading {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--bs-body-color);
+}
+
+/* --- Transcript panel --- */
+
+.vv-transcript-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.vv-transcript {
+  border: 1px solid var(--anth-border);
+  border-radius: 0.9rem;
+  background: var(--anth-surface);
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+/* Desktop two-column layout: the transcript stretches beside the player. */
+@media (min-width: 992px) {
+  body.vv .vv-transcript {
+    max-height: none;
+    flex: 1 1 auto;
+  }
+}
+
+.vv-segment {
+  padding: 0.55rem 0.9rem;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vv-segment:hover {
+  background: rgba(217, 70, 239, 0.07);
+  box-shadow: inset 0 0 24px rgba(217, 70, 239, 0.06);
+}
+
+.vv-segment.active {
+  border-left-color: var(--anth-accent-a);
+  background: linear-gradient(90deg, rgba(217, 70, 239, 0.12), rgba(59, 130, 246, 0.05));
+}
+
+.vv-segment-time {
+  font-family: var(--anth-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  color: var(--anth-accent-b);
+  margin-right: 0.5rem;
+}
+
+.vv-translation {
+  display: block;
+  margin-top: 0.3rem;
+  color: #93c5fd;
+  border-top: 1px dashed rgba(147, 197, 253, 0.25);
+  padding-top: 0.3rem;
+}
+
+/* --- Peer Play --- */
+
+.vv-reaction-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vv-reaction-float {
+  position: absolute;
+  bottom: 0.5rem;
+  font-size: 1.6rem;
+  animation: vv-float 2.4s ease-out forwards;
+}
+
+@keyframes vv-float {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-9rem) scale(1.4); opacity: 0; }
+}
+
+.vv-chat-log {
+  height: 14rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem;
+}
+
+.vv-chat-line { font-size: 0.92rem; }
+
+.vv-chat-name {
+  font-family: var(--anth-mono, ui-monospace, monospace);
+  color: var(--anth-accent-b);
+  margin-right: 0.4rem;
+}

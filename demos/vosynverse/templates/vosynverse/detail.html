@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% load static %}
+{% load vv_extras %}
+{% block title %}{{ media.title }} — VosynVerse Demo{% endblock %}
+{% block body_class %}vv{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'vosynverse/css/vv-theme.css' %}">
+
+<div class="d-flex justify-content-between align-items-start gap-2 my-3">
+  <div>
+    <h1 class="h3 mb-1"><span class="anth-gradient-text">{{ media.title }}</span></h1>
+    <p class="text-secondary small mb-0">{{ media.summary }}</p>
+  </div>
+  <span class="vv-type-badge {{ media.type_badge_class }} flex-shrink-0">{{ media.type_icon }} {{ media.get_type_display }}</span>
+</div>
+
+{% if media.type == "video" or media.type == "audio" %}
+  <div class="row g-4 align-items-stretch my-1">
+    <div class="col-12 col-lg-8 d-flex flex-column">
+      <div class="position-relative" id="vvStage"
+           data-progress-url="{% url 'vosynverse:api_progress' media.id %}">
+        {% if media.type == "video" %}
+          <video id="vvPlayer" class="vv-player" controls playsinline preload="metadata" src="{{ media.source_url }}"></video>
+        {% else %}
+          <audio id="vvPlayer" class="w-100" controls preload="metadata" src="{{ media.source_url }}"></audio>
+        {% endif %}
+        <div class="vv-reaction-layer" id="vvReactionLayer"></div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap mt-3">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'vosynverse:index' %}">← Back to library</a>
+        <button class="btn btn-sm btn-anth-primary" id="vvPeerStart" data-media-id="{{ media.id }}">Start Peer Play</button>
+      </div>
+    </div>
+    <div class="col-12 col-lg-4 d-flex">
+      <div class="vv-transcript-wrap flex-fill">
+        {% if segments %}
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h6 mb-0">Transcript</h2>
+            <div class="d-flex gap-2 align-items-center">
+              <select class="form-select form-select-sm" id="vvLang" style="width:auto;">
+                <option value="zh">Chinese</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+              </select>
+              <button class="btn btn-sm btn-anth-primary" id="vvTranslate">Translate</button>
+              <button class="btn btn-sm btn-outline-secondary" id="vvSpeakAll">Read aloud</button>
+            </div>
+          </div>
+          <div class="vv-transcript flex-fill" id="vvTranscript">
+            {% for segment in segments %}
+              <div class="vv-segment" data-start="{{ segment.start|stringformat:'f' }}" data-end="{{ segment.end|stringformat:'f' }}" data-segment-id="{{ segment.id }}">
+                <span class="vv-segment-time">{{ segment.start|mmss }}</span>
+                <span class="vv-segment-text">{{ segment.text }}</span>
+                <span class="vv-translation d-none" data-translation-for="{{ segment.id }}"></span>
+                <button class="btn btn-sm btn-outline-secondary py-0 px-2 ms-2 vv-speak" data-speak="{{ segment.text }}">Speak</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="anth-empty h-100 d-flex align-items-center justify-content-center py-5">
+            <div>
+              <p class="mb-1">No transcript data for this item.</p>
+              <p class="small mb-0">Provide transcript lines when adding content to enable this panel.</p>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% elif media.type == "text" %}
+  <div class="my-1">
+    <div class="d-flex gap-2 align-items-center mb-3">
+      <button class="btn btn-sm btn-anth-primary" id="vvSpeakAll">Read aloud</button>
+      <span class="text-secondary small" id="vvTtsHint"></span>
+    </div>
+    <div class="card anth-card p-4 p-lg-5 vv-reading">{{ media.text_body|linebreaks }}</div>
+  </div>
+{% else %}
+  <div class="my-1">
+    <img class="img-fluid vv-player" src="{{ media.source_url }}" alt="{{ media.title }}">
+  </div>
+{% endif %}
+
+{% if media.type == "text" or media.type == "image" %}
+  <div class="d-flex gap-2 flex-wrap mt-4 mb-2">
+    <a class="btn btn-sm btn-outline-secondary" href="{% url 'vosynverse:index' %}">← Back to library</a>
+  </div>
+{% endif %}
+
+{% if media.type == "video" or media.type == "audio" %}
+  <script src="{% static 'vosynverse/js/vv-common.js' %}"></script>
+  <script src="{% static 'vosynverse/js/vv-player.js' %}" defer></script>
+  <script src="{% static 'vosynverse/js/vv-translate.js' %}" defer></script>
+  <script src="{% static 'vosynverse/js/vv-tts.js' %}" defer></script>
+  <script src="{% static 'vosynverse/js/vv-peer.js' %}" defer></script>
+{% elif media.type == "text" %}
+  <script src="{% static 'vosynverse/js/vv-tts.js' %}" defer></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}VosynVerse Demo — Anthology{% endblock %}
+{% block body_class %}vv{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'vosynverse/css/vv-theme.css' %}">
+<section class="anth-hero pb-2">
+  <h1 class="h2"><span class="anth-gradient-text">VosynVerse</span> Demo</h1>
+  <p class="lead mt-2 mb-3">A multilingual media platform concept demo: library · playback · transcripts · translation · TTS · Peer Play.</p>
+  <div class="d-flex gap-2 flex-wrap">
+    <span class="vv-chip"><b>Django</b> monolith</span>
+    <span class="vv-chip"><b>Gateway</b> translation</span>
+    <span class="vv-chip"><b>Peer Play</b> watch party</span>
+    <span class="vv-chip"><b>0</b> external deps</span>
+  </div>
+</section>
+
+<div class="d-flex flex-wrap gap-2 align-items-center my-4">
+  <form class="d-flex gap-2 flex-grow-1" method="get" style="max-width: 26rem;">
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search titles or summaries…">
+    <button class="btn btn-anth-primary px-3 text-nowrap">Search</button>
+  </form>
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'vosynverse:media_add' %}">+ Add content</a>
+</div>
+
+{% if items %}
+  <div class="row g-4">
+    {% for item in items %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <a class="card anth-card anth-card-hover h-100 d-block overflow-hidden" href="{% url 'vosynverse:media_detail' item.id %}">
+          {% if item.type == "image" %}
+            <img class="vv-card-thumb" src="{{ item.source_url }}" alt="{{ item.title }}">
+          {% endif %}
+          <div class="p-4 d-flex flex-column h-100">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <h2 class="h5 mb-0">{{ item.title }}</h2>
+              <span class="vv-type-badge {{ item.type_badge_class }} flex-shrink-0">{{ item.type_icon }} {{ item.get_type_display }}</span>
+            </div>
+            <p class="text-secondary small my-3">{{ item.summary }}</p>
+            <div class="d-flex gap-2 flex-wrap mt-auto">
+              {% for tag in item.tags %}
+                <span class="anth-tag">{{ tag }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="anth-empty">Nothing matches "{{ query }}".</div>
+{% endif %}
+
+<details class="mt-5">
+  <summary class="text-secondary small">JSON API exposed by this demo (a ready contract for Next.js / external frontends)</summary>
+  <ul class="small text-secondary mt-2">
+    <li>GET <code>/demos/vosynverse/api/media/?q=</code> — library list &amp; search</li>
+    <li>GET|POST <code>/demos/vosynverse/api/progress/&lt;media_id&gt;/</code> — playback progress per visitor</li>
+    <li>POST <code>/demos/vosynverse/api/transcript/&lt;segment_id&gt;/translate/</code> — gateway translation (cached)</li>
+    <li>POST <code>/demos/vosynverse/api/peer/start/</code> — create a Peer Play session</li>
+    <li>GET <code>/demos/vosynverse/api/peer/&lt;code&gt;/state/</code> · POST <code>.../control|end/</code> — synchronized playback (host-authoritative)</li>
+    <li>GET <code>/demos/vosynverse/api/peer/&lt;code&gt;/chat/</code> · POST <code>.../chat-send/</code> · POST <code>.../reaction/</code> — in-session chat &amp; reactions</li>
+  </ul>
+</details>
+{% endblock %}
