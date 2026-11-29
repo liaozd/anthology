@@ -1,0 +1,234 @@
+"""
+Django settings for the anthology project.
+
+Every deployment-specific value comes from environment variables; the
+defaults are tuned for local development (SQLite, DEBUG on, no providers).
+"""
+import json
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def env(name, default=""):
+    return os.environ.get(name, default)
+
+
+def env_bool(name, default=False):
+    return os.environ.get(name, "1" if default else "").strip().lower() in ("1", "true", "yes")
+
+
+def env_int(name, default):
+    try:
+        return int(os.environ.get(name, ""))
+    except ValueError:
+        return default
+
+
+def env_float(name, default):
+    try:
+        return float(os.environ.get(name, ""))
+    except ValueError:
+        return default
+
+
+def env_json(name, default):
+    raw = os.environ.get(name)
+    if not raw:
+        return default
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        return default
+
+
+def env_list(name, default=""):
+    return [item.strip() for item in env(name, default).split(",") if item.strip()]
+
+
+SECRET_KEY = env("SECRET_KEY", "django-insecure-dev-key-change-me")
+DEBUG = env_bool("DEBUG", True)
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1")
+
+INSTALLED_APPS = [
+    "unfold",  # modern admin theme; must precede django.contrib.admin
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "whitenoise.runserver_nostatic",
+    "django.contrib.staticfiles",
+    # platform apps
+    "common",
+    "gallery",
+    "llm_gateway",
+    # bid demo apps (one app per Upwork demo)
+    "demos.hello_llm",
+    "demos.vosynverse",
+    "corsheaders",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # expired accounts (valid_until in the past) are treated as anonymous
+    "common.middleware.ValidUntilMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "anthology.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "anthology.wsgi.application"
+
+
+# Database: DATABASE_URL (postgres://user:pass@host:port/name) or SQLite fallback.
+
+def _parse_database_url(url):
+    parsed = urlparse(url)
+    if parsed.scheme not in ("postgres", "postgresql"):
+        raise ValueError(f"Unsupported DATABASE_URL scheme: {parsed.scheme}")
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": parsed.path.lstrip("/"),
+        "USER": parsed.username or "",
+        "PASSWORD": parsed.password or "",
+        "HOST": parsed.hostname or "",
+        "PORT": parsed.port or 5432,
+    }
+
+
+_db_url = env("DATABASE_URL")
+if _db_url:
+    DATABASES = {"default": _parse_database_url(_db_url)}
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
+
+AUTH_USER_MODEL = "common.User"
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# Auth flow: no registration anywhere; accounts are issued via the admin.
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "home"
+
+
+# Internationalization
+LANGUAGE_CODE = "zh-hans"
+TIME_ZONE = "Asia/Shanghai"
+USE_I18N = True
+USE_TZ = True
+
+
+# Static files (whitenoise serves them; no separate static server)
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": (
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
+            if not DEBUG
+            else "django.contrib.staticfiles.storage.StaticFilesStorage"
+        )
+    },
+}
+
+
+# Security (Caddy terminates TLS in production)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+
+# XFrameOptions defaults to SAMEORIGIN: iframe embedding is allowed on our own
+# domain (platform embed host pages) and nowhere else.
+
+
+# CORS: external frontends (EdgeOne-deployed React/Vue) that may call the APIs.
+CORS_ALLOWED_ORIGINS = env_json("CORS_ALLOWED_ORIGINS", [])
+
+
+# --- LLM gateway -----------------------------------------------------------
+
+# Upstream providers: enable one per provider by setting LLM_<NAME>_API_KEY
+# (base URL optional, falls back to the well-known default). Extra/override
+# providers can be injected as JSON via LLM_PROVIDERS_JSON.
+_DEFAULT_PROVIDER_BASE_URLS = {
+    "openai": "https://api.openai.com/v1",
+    "deepseek": "https://api.deepseek.com/v1",
+    "qwen": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "kimi": "https://api.moonshot.cn/v1",
+    "glm": "https://open.bigmodel.cn/api/paas/v4",
+    "anthropic": "https://api.anthropic.com/v1",
+}
+
+
+def _llm_providers():
+    providers = {}
+    for name, default_base in _DEFAULT_PROVIDER_BASE_URLS.items():
+        api_key = env(f"LLM_{name.upper()}_API_KEY")
+        if api_key:
+            providers[name] = {
+                "base_url": env(f"LLM_{name.upper()}_BASE_URL", default_base),
+                "api_key": api_key,
+            }
+    providers.update(env_json("LLM_PROVIDERS_JSON", {}))
+    return providers
+
+
+LLM_PROVIDERS = _llm_providers()
+
+# Retry policy for upstream calls (network errors and 5xx only)
+LLM_GATEWAY_RETRY_ATTEMPTS = env_int("LLM_GATEWAY_RETRY_ATTEMPTS", 3)
+LLM_GATEWAY_RETRY_BACKOFF = env_float("LLM_GATEWAY_RETRY_BACKOFF", 0.5)
+LLM_GATEWAY_TIMEOUT = env_float("LLM_GATEWAY_TIMEOUT", 300)
+
+# Base URL demos use to reach the gateway (loopback in dev/compose)
+ANTHOLOGY_GATEWAY_URL = env("ANTHOLOGY_GATEWAY_URL", "http://127.0.0.1:8000/api/llm/v1")
+
+# Per-demo gateway tokens (issued via the admin, pasted into env by the operator)
+HELLO_LLM_GATEWAY_TOKEN = env("HELLO_LLM_GATEWAY_TOKEN")
+VOSYNVERSE_GATEWAY_TOKEN = env("VOSYNVERSE_GATEWAY_TOKEN")
+
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

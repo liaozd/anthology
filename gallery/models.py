@@ -1,0 +1,67 @@
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+
+
+class ProjectQuerySet(models.QuerySet):
+    def visible_to(self, user):
+        """Projects the given user (or anonymous visitor) may see."""
+        qs = self.filter(is_active=True)
+        if user is None or not user.is_authenticated:
+            return qs.filter(visibility=self.model.Visibility.PUBLIC)
+        authorized = self.filter(visibility=self.model.Visibility.RESTRICTED).filter(
+            Q(restricted_users=user) | Q(restricted_groups__in=user.groups.all())
+        )
+        return qs.filter(
+            Q(visibility=self.model.Visibility.PUBLIC)
+            | Q(visibility=self.model.Visibility.AUTHENTICATED)
+            | Q(id__in=authorized)
+        ).distinct()
+
+
+class Project(models.Model):
+    """A bid demo project registered in the gallery.
+
+    Code declares what it *is* (title/summary/tags via anthology_meta.py and
+    sync_projects); the admin decides *who can see it* (visibility,
+    restricted users/groups, is_active).
+    """
+
+    class Visibility(models.TextChoices):
+        PUBLIC = "public", "Public (anonymous)"
+        AUTHENTICATED = "authenticated", "Authenticated (logged in)"
+        RESTRICTED = "restricted", "Restricted (granted users)"
+
+    slug = models.SlugField(unique=True, max_length=80)
+    title = models.CharField(max_length=120)
+    summary = models.TextField(blank=True)
+    tags = models.JSONField(default=list, blank=True)
+    url_prefix = models.CharField(max_length=200)
+    visibility = models.CharField(
+        max_length=20, choices=Visibility.choices, default=Visibility.PUBLIC
+    )
+    restricted_users = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="restricted_projects"
+    )
+    restricted_groups = models.ManyToManyField(
+        "auth.Group", blank=True, related_name="restricted_projects"
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects = ProjectQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.title} ({self.slug})"
+
+    def is_authorized(self, user):
+        """Whether the user may access this project (restricted tier)."""
+        if not user.is_authenticated:
+            return False
+        return user in self.restricted_users.all() or self.restricted_groups.filter(
+            pk__in=user.groups.all()
+        ).exists()

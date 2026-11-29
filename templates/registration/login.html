@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Anthology{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-5">
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card anth-card p-4">
+      <h1 class="h4 mb-1">Sign in</h1>
+      <p class="text-secondary small mb-4">Accounts are issued by the administrator — this site has no self-registration.</p>
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 mb-3">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <div class="mb-4">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+          {{ form.password }}
+          {% for error in form.password.errors %}
+            <div class="text-danger small mt-1">{{ error }}</div>
+          {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-anth-primary w-100">Sign in</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

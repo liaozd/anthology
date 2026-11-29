@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Anthology — Bid Demo Gallery{% endblock %}
+{% block content %}
+<section class="anth-hero">
+  <h1><span class="anth-gradient-text">Anthology</span> · Bid demo gallery</h1>
+  <p class="lead mt-2">Each card is a runnable demo built for a client bid.</p>
+</section>
+
+{% if projects %}
+  <div class="row g-4">
+    {% for project in projects %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <a class="card anth-card anth-card-hover h-100 p-4 d-block" href="{{ project.url_prefix }}">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <h2 class="h5 mb-0">{{ project.title }}</h2>
+            <span class="anth-tag flex-shrink-0">{{ project.slug }}</span>
+          </div>
+          <p class="text-secondary small my-3">{{ project.summary }}</p>
+          <div class="d-flex gap-2 flex-wrap mt-auto">
+            {% for tag in project.tags %}
+              <span class="anth-tag">{{ tag }}</span>
+            {% endfor %}
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="anth-empty">
+    No demos yet — the first bid demo will appear here once added.
+  </div>
+{% endif %}
+{% endblock %}

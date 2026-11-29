@@ -1,0 +1,11 @@
+{# Reusable streaming chat panel — demos include this to inherit the platform's chat UX (no build chain). Provide: endpoint; optional: default_message, placeholder. #}
+<div class="anth-chat my-4" data-chat-endpoint="{{ endpoint|default:'' }}">
+  <div class="anth-chat-log">
+    <div class="anth-msg anth-msg-assistant">{{ default_message|default:"Hello!" }}</div>
+  </div>
+  <form class="anth-chat-form border-top p-3 d-flex gap-2" action="javascript:void(0)">
+    <input type="text" class="anth-chat-input form-control"
+           placeholder="{{ placeholder|default:'Say something…' }}" autocomplete="off">
+    <button type="submit" class="btn btn-anth-primary px-4">Send</button>
+  </form>
+</div>
