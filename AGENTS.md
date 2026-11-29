@@ -6,7 +6,7 @@ Anthology —— 投标演示聚合平台(域名 `anthology.lumiq.top`):Gallery 
 
 MVP 已实现(OpenSpec 变更 `anthology-mvp-foundation`,全量测试通过;架构决策 D1–D8 在其 design.md)。后续改动仍走 OpenSpec 工作流(apply / sync / archive),新增能力先开 change。
 
-- 每周一个 demo、手动部署(ssh → pull → build → 容器内跑测试 → up,测试失败不 up);CI/CD 与 startdemo 脚手架已明确暂缓,重启信号记录在 proposal.md「后续(非本期)」。
+- 每周一个 demo、手动部署:**单容器 + SQLite**(`./deploy.sh` = pull → build → 容器内跑测试 → up → :7991 健康检查,测试失败不 up;SQLite 文件在宿主机 `./data/` bind mount 持久化,对外端口 7991);缓存用进程内 LocMem(CACHE_BACKEND 可换,Redis/Postgres 后续再议,postgres+caddy 旧栈在 git 历史可找回);CI/CD 与 startdemo 脚手架已明确暂缓,重启信号记录在 proposal.md「后续(非本期)」。
 - Demo 接入规范与新投标 checklist 见 **README.md**(新增 demo 时照做,不要另起炉灶)。
 
 ## 目标架构(必须遵守)
@@ -32,16 +32,18 @@ MVP 已实现(OpenSpec 变更 `anthology-mvp-foundation`,全量测试通过;架�
 ## 技术选型(勿随意替换)
 
 - **依赖管理用 uv(2026-11-29 起)**:`pyproject.toml` + `uv.lock` + `.python-version`(3.12 对齐生产),本地一律 `uv run manage.py ...`;增删依赖用 `uv add/remove`,升级用 `uv lock --upgrade`,提交时带上 `uv.lock`;Docker 构建走 `uv sync --frozen`(builder 阶段)。不要再生成 requirements.txt 或裸 pip 安装。
-- Postgres(生产)/ SQLite(开发切换);whitenoise 静态文件;django-unfold(admin 主题);django-cors-headers(env 白名单,放行 `Authorization`);gunicorn(gthread,2 workers × 4 threads)+ Caddy 自动 HTTPS;部署 = Docker Compose(web + postgres + caddy,`restart: always`)。
+- 数据库:**SQLite 先行**(单容器部署,文件在 `./data/` bind mount;`DATABASE_URL=sqlite:////app/data/db.sqlite3`,并发写靠 20s lock timeout 扛)。Postgres + Redis 迁移后续再议(git 历史保留 postgres+caddy 栈);迁移时 DATABASE_URL 换 postgres:// 即可,代码无需改动。
+- 缓存:进程内 LocMem(`CACHES` 已配置,`CACHE_BACKEND` env 可换);不引 Redis,直到真的需要跨进程缓存。
+- whitenoise 静态文件;django-unfold(admin 主题);django-cors-headers(env 白名单,放行 `Authorization`);gunicorn(gthread,2 workers × 4 threads)直出 **7991** 端口,TLS 由 EdgeOne/前置网关终结;部署 = 单容器 Docker Compose(`restart: always`)。
 - 依赖面刻意收窄:不引 LiteLLM、tenacity、Redis、前端构建链;新依赖需有 design.md 级别的理由。
 
 ## 验证命令
 
 - `uv run manage.py check`、`uv run manage.py migrate`(开发 SQLite)、`uv run manage.py test`
-- `docker compose config` 校验部署栈;本地起栈后 `curl /healthz/` 应 200
-- 日常再部署:`docker compose run --rm web python manage.py test` 通过后才 `docker compose up -d`(**测试失败不 up**)
-- Postgres 每日备份 `scripts/backup_db.sh`(cron 行见 README);上线后做一次恢复演练
-- 涉及 Postgres 相关改动必须用 compose 栈端到端冒烟,不只依赖 SQLite 开发测试。
+- 部署:`./deploy.sh`(pull → build → test → up → :7991 健康检查);`docker compose config` 校验;`curl http://localhost:7991/healthz/` 应 200
+- 日常再部署即 `./deploy.sh`(**测试失败不 up**,脚本内置)
+- SQLite 每日备份 `scripts/backup_db.sh`(sqlite3 backup API 一致性快照,cron 行见 README);上线后做一次恢复演练
+- 涉及并发写(DB 是单写者)的行为变化必须用 compose 栈端到端冒烟,不只依赖 SQLite 开发测试。
 
 ## OpenSpec 约定
 
