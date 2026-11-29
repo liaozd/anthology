@@ -45,6 +45,16 @@ cd anthology && ./deploy.sh    # pull → build → test → up,测试失败自�
 
 **铁律:测试失败不 up(deploy.sh 已内置)。** 回滚:`git checkout <旧tag>` 后重跑 `./deploy.sh`;SQLite 文件在 `./data/` 卷上,重建容器不动数据。
 
+### 从本机一键部署(rsync 方式)
+
+服务器上不落 git 仓库时,在本机工作区一键同步并部署:
+
+```bash
+./deploy_remote.sh               # rsync 工作树 → 远端 build → test → up → 健康检查
+```
+
+目标主机从本机 `~/.ssh/config` 别名解析(默认 `anthology`,可用 `ANTHOLOGY_SSH_HOST=<别名|user@host>` 覆盖)——**仓库内不保存任何服务器地址**。服务端 `.env`、`./data/`(SQLite)与 `backups/` 不在同步范围,重复执行安全;`--skip-tests` 透传给远端 `deploy.sh`。
+
 ## 新增投标 demo 接入 checklist
 
 1. 在 `demos/` 下新建 app(复制 `demos/hello_llm/` 作为模板),`apps.py` 的 `name` 用 `demos.<slug_下划线>`。
