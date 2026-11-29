@@ -20,9 +20,12 @@ ENV PATH="/app/.venv/bin:$PATH"
 COPY . .
 # uid 1000 matches the typical first host user so the ./data bind mount
 # (SQLite file) stays writable on Linux VPS deployments too.
+# collectstatic runs at build time (DEBUG=0 → whitenoise manifest) so every
+# container — server AND test runs — starts with a complete static manifest.
 RUN chmod +x docker-entrypoint.sh \
     && useradd -u 1000 --create-home appuser \
     && mkdir -p /app/data \
+    && DEBUG=0 python manage.py collectstatic --noinput \
     && chown -R appuser:appuser /app
 
 USER appuser
