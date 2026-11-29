@@ -1,5 +1,7 @@
 # Anthology
 
+[![CI](https://github.com/liaozd/anthology/actions/workflows/ci.yml/badge.svg)](https://github.com/liaozd/anthology/actions/workflows/ci.yml)
+
 > **本项目主要是我的 Demo 作品集**:接投标 / 外包项目时,每个项目的可运行演示都会作为一个独立 Django app 接入这里(`demos/`),由 Gallery 首页统一展示,客户凭发放的账号在线体验。仓库其余部分(Gallery / 访问控制 / LLM 网关 / 部署链路)是为快速承载新 demo 搭的可复用底座。
 
 **线上地址**:[anthology.lumiq.top](https://anthology.lumiq.top) · [English](README.md)

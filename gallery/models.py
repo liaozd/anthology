@@ -47,6 +47,14 @@ class Project(models.Model):
         "auth.Group", blank=True, related_name="restricted_projects"
     )
     is_active = models.BooleanField(default=True)
+    # Case-study content is code-declared (anthology_meta.py -> sync_projects);
+    # editable=False keeps the admin out of the write path, mirroring how
+    # title/summary/tags stay code-owned.
+    case_problem = models.TextField(blank=True, default="", editable=False)
+    case_solution = models.TextField(blank=True, default="", editable=False)
+    case_stack = models.TextField(blank=True, default="", editable=False)
+    case_results = models.TextField(blank=True, default="", editable=False)
+    case_og_image = models.CharField(max_length=200, blank=True, default="", editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -57,6 +65,11 @@ class Project(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.slug})"
+
+    @property
+    def has_case_study(self):
+        """Whether a case-study page exists for this project (declared in code)."""
+        return bool(self.case_problem and self.case_solution)
 
     def is_authorized(self, user):
         """Whether the user may access this project (restricted tier)."""

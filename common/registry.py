@@ -9,6 +9,18 @@ from importlib import import_module
 
 
 @dataclass(frozen=True)
+class CaseStudy:
+    """Code-declared case-study narrative for a demo. `stack`/`results` are
+    newline-separated items; `og_image` is an optional static file path."""
+
+    problem: str = ""
+    solution: str = ""
+    stack: str = ""
+    results: str = ""
+    og_image: str = ""
+
+
+@dataclass(frozen=True)
 class DemoMeta:
     slug: str
     title: str
@@ -16,6 +28,7 @@ class DemoMeta:
     tags: tuple = field(default_factory=tuple)
     url_prefix: str = ""
     initial_visibility: str = "public"
+    case_study: CaseStudy | None = None
 
 
 def iter_demo_metas():

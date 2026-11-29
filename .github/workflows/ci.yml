@@ -1,0 +1,29 @@
+name: CI
+
+# Quality gate only — deployment stays manual (deploy.sh / deploy_remote.sh).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv (Python 3.12 from .python-version)
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+
+      - name: Install dependencies (frozen lockfile)
+        run: uv sync --frozen
+
+      - name: System check
+        run: uv run manage.py check
+
+      - name: Full test suite (SQLite in-memory)
+        run: uv run manage.py test

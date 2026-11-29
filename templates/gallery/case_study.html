@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ project.title }} — Anthology case study{% endblock %}
+{% block meta %}
+  <meta name="description" content="{{ project.case_solution|truncatechars:160 }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ project.title }} — Anthology case study">
+  <meta property="og:description" content="{{ project.case_solution|truncatechars:200 }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static og_image %}">
+{% endblock %}
+{% block content %}
+<article class="case-study">
+  <header class="anth-hero">
+    <p class="small text-secondary mb-1">Case study</p>
+    <h1><span class="anth-gradient-text">{{ project.title }}</span></h1>
+    <p class="lead mt-2">{{ project.summary }}</p>
+    <div class="d-flex gap-2 flex-wrap align-items-center mt-3">
+      {% for tag in project.tags %}<span class="anth-tag">{{ tag }}</span>{% endfor %}
+      <a class="btn btn-sm btn-anth-primary ms-2" href="{{ project.url_prefix }}">Open demo &rarr;</a>
+    </div>
+  </header>
+
+  <section class="row g-4 mt-4">
+    <div class="col-12 col-md-6">
+      <div class="card anth-card h-100 p-4">
+        <h2 class="h6 text-secondary text-uppercase">The problem</h2>
+        <p class="mb-0 mt-2">{{ project.case_problem }}</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="card anth-card h-100 p-4">
+        <h2 class="h6 text-secondary text-uppercase">The solution</h2>
+        <p class="mb-0 mt-2">{{ project.case_solution }}</p>
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="card anth-card h-100 p-4">
+        <h2 class="h6 text-secondary text-uppercase">Stack</h2>
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          {% for item in project.case_stack.splitlines %}
+            {% if item %}<span class="anth-tag">{{ item }}</span>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-md-6">
+      <div class="card anth-card h-100 p-4">
+        <h2 class="h6 text-secondary text-uppercase">Results</h2>
+        <ul class="mb-0 mt-3 ps-3">
+          {% for item in project.case_results.splitlines %}
+            {% if item %}<li>{{ item }}</li>{% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="mt-4">
+    <a class="btn btn-anth-primary" href="{{ project.url_prefix }}">Try the live demo &rarr;</a>
+    <a class="btn btn-outline-secondary" href="{% url 'home' %}">Back to gallery</a>
+  </p>
+</article>
+{% endblock %}

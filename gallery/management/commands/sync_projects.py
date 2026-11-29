@@ -22,6 +22,7 @@ class Command(BaseCommand):
                     )
                 )
                 continue
+            case = meta.case_study
             project, was_created = Project.objects.update_or_create(
                 slug=meta.slug,
                 defaults={
@@ -29,6 +30,13 @@ class Command(BaseCommand):
                     "summary": meta.summary,
                     "tags": list(meta.tags),
                     "url_prefix": meta.url_prefix,
+                    # Case content is code-authoritative: dropping the
+                    # declaration clears the fields on the next sync.
+                    "case_problem": case.problem if case else "",
+                    "case_solution": case.solution if case else "",
+                    "case_stack": case.stack if case else "",
+                    "case_results": case.results if case else "",
+                    "case_og_image": case.og_image if case else "",
                 },
             )
             if was_created:

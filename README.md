@@ -1,5 +1,7 @@
 # Anthology
 
+[![CI](https://github.com/liaozd/anthology/actions/workflows/ci.yml/badge.svg)](https://github.com/liaozd/anthology/actions/workflows/ci.yml)
+
 > **This repository is primarily my demo portfolio.** Every client bid / freelance project ships with a runnable demo, integrated here as an independent Django app under `demos/` and showcased on the Gallery page. The rest of the codebase — gallery, access control, LLM gateway, deployment — is a reusable foundation for hosting new demos quickly.
 
 **Live:** [anthology.lumiq.top](https://anthology.lumiq.top) · [中文说明](README.zh-CN.md)

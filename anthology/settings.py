@@ -61,10 +61,15 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "whitenoise.runserver_nostatic",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
+    # public API
+    "rest_framework",
+    "drf_spectacular",
     # platform apps
     "common",
     "gallery",
     "llm_gateway",
+    "api",
     # bid demo apps (one app per Upwork demo)
     "demos.hello_llm",
     "demos.vosynverse",
@@ -212,6 +217,27 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 # CORS: external frontends (EdgeOne-deployed React/Vue) that may call the APIs.
 CORS_ALLOWED_ORIGINS = env_json("CORS_ALLOWED_ORIGINS", [])
+
+
+# --- Public API (/api/v1/) --------------------------------------------------
+
+REST_FRAMEWORK = {
+    # Read-only JSON API; the interactive experience lives in /api/docs/
+    # (Swagger UI), so the browsable renderer is deliberately disabled.
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+    # Uniform {"error": {...}} envelope for every DRF-raised error (404/405/...).
+    "EXCEPTION_HANDLER": "api.exceptions.public_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Anthology Public API",
+    "DESCRIPTION": "Read-only public API for the Anthology bid-demo gallery.",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+}
 
 
 # --- LLM gateway -----------------------------------------------------------
