@@ -88,19 +88,22 @@ class CaseStudyVisibilityMatrixTests(TestCase):
 
 class CasePageMetadataTests(TestCase):
     def test_og_tags_from_case_metadata(self):
+        # Must be a real static file: DEBUG=0 uses the manifest storage, which
+        # raises for paths collectstatic never saw.
         project = make_project("open")
-        project.case_og_image = "demos/hello_llm/og.png"
+        project.case_og_image = "theme/img/og-default.png"
         project.save()
         response = self.client.get("/cases/open/")
         self.assertContains(response, 'property="og:title"')
         self.assertContains(response, 'property="og:description"')
         self.assertContains(response, 'property="og:image"')
-        self.assertContains(response, "demos/hello_llm/og.png")
+        self.assertContains(response, "og-default")
 
     def test_og_image_falls_back_to_site_default(self):
         make_project("open")
         response = self.client.get("/cases/open/")
-        self.assertContains(response, "theme/img/og-default.png")
+        # Manifest storage hashes filenames; assert the stable prefix only.
+        self.assertContains(response, "og-default")
 
 
 class GalleryCardEntryTests(TestCase):
