@@ -7,7 +7,7 @@ Anthology —— 投标演示聚合平台(域名 `anthology.lumiq.top`):Gallery 
 MVP 已实现(OpenSpec 变更 `anthology-mvp-foundation`,全量测试通过;架构决策 D1–D8 在其 design.md)。后续改动仍走 OpenSpec 工作流(apply / sync / archive),新增能力先开 change。
 
 - 每周一个 demo、手动部署:**单容器 + SQLite**(`./deploy.sh` = pull → build → 容器内跑测试 → up → :7991 健康检查,测试失败不 up;SQLite 文件在宿主机 `./data/` bind mount 持久化,对外端口 7991);缓存用进程内 LocMem(CACHE_BACKEND 可换,Redis/Postgres 后续再议,postgres+caddy 旧栈在 git 历史可找回);CI/CD 与 startdemo 脚手架已明确暂缓,重启信号记录在 proposal.md「后续(非本期)」。
-- Demo 接入规范与新投标 checklist 见 **README.md**(新增 demo 时照做,不要另起炉灶)。
+- Demo 接入规范与新投标 checklist 见 **docs/demo-onboarding.md**(新增 demo 时照做,不要另起炉灶);部署/备份/排障 runbook 在 docs/deployment.md。
 
 ## 目标架构(必须遵守)
 
@@ -20,7 +20,7 @@ MVP 已实现(OpenSpec 变更 `anthology-mvp-foundation`,全量测试通过;架�
 - demo 接入协议:app 内声明 `anthology_meta.py`(slug/title/summary/tags/URL 前缀),`manage.py sync_projects` upsert 进 `gallery.Project`;重复运行不得产生重复行。title/summary/tags 以代码声明为准,visibility/授权/is_active 以 DB(admin)为准——代码管"是什么",admin 管"谁能看"。
 - 权限三档 `public` / `authenticated` / `restricted`,统一经 `project_access_required(slug)`,不在各处重复实现权限逻辑。未登录 → 302 登录页并回跳;登录但无权限(含 restricted 直链)→ **404 不泄露存在性**。全站无注册,账号由 admin 发放;`User.valid_until` / `ApiToken.valid_until` 到期即失效(会话由 `common.middleware.ValidUntilMiddleware` 落回匿名)。
 - 视觉主题:Bootstrap 5.3 dark 本地 vendor(`static/vendor/`)+ `static/theme/css/theme.css`(渐变强调色/卡片 hover/等宽点缀);**不引用任何外部 CDN**;demo 继承 `base.html` 即得统一观感,聊天面板一律复用 chat_panel include。
-- **语言约定(2026-11-29 起)**:所有代码内的客户可见文案(模板、JS 字符串、API/JSON 消息、表单文案、种子内容)与代码注释/标签一律**英文**——Upwork 甲方为英语客户且仓库可能被浏览;OpenSpec artifacts、README、AGENTS.md 等运维侧文档仍用中文。模型 verbose_name/choices 也已全英,新增模型勿再引入中文。唯一例外:翻译目标语言选择器中 `中文` 为该语言的自名写法,如需统一为 "Chinese" 可随时改。
+- **语言约定(2026-11-29 起)**:所有代码内的客户可见文案(模板、JS 字符串、API/JSON 消息、表单文案、种子内容)与代码注释/标签一律**英文**——Upwork 甲方为英语客户且仓库可能被浏览。README 双语:**默认英文**(README.md),中文镜像在 README.zh-CN.md(两份内容对齐,改动需同步);docs/ 目录下的技术/运维文档、OpenSpec artifacts、AGENTS.md 仍用中文。模型 verbose_name/choices 也已全英,新增模型勿再引入中文。唯一例外:翻译目标语言选择器中 `中文` 为该语言的自名写法,如需统一为 "Chinese" 可随时改。
 
 ## LLM 网关约定
 
@@ -42,7 +42,7 @@ MVP 已实现(OpenSpec 变更 `anthology-mvp-foundation`,全量测试通过;架�
 - `uv run manage.py check`、`uv run manage.py migrate`(开发 SQLite)、`uv run manage.py test`
 - 部署:`./deploy.sh`(pull → build → test → up → :7991 健康检查);`docker compose config` 校验;`curl http://localhost:7991/healthz/` 应 200
 - 日常再部署即 `./deploy.sh`(**测试失败不 up**,脚本内置)
-- SQLite 每日备份 `scripts/backup_db.sh`(sqlite3 backup API 一致性快照,cron 行见 README);上线后做一次恢复演练
+- SQLite 每日备份 `scripts/backup_db.sh`(sqlite3 backup API 一致性快照,cron 行见 docs/deployment.md);上线后做一次恢复演练
 - 涉及并发写(DB 是单写者)的行为变化必须用 compose 栈端到端冒烟,不只依赖 SQLite 开发测试。
 
 ## OpenSpec 约定
