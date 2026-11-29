@@ -15,6 +15,7 @@ backups/
 
 # IDE
 .idea/
+.vscode/
 
 # Editor/agent scratch
 .agents/
