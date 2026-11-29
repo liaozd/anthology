@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Hello LLM — Anthology demo{% endblock %}
+{% block content %}
+<section class="anth-hero pb-3">
+  <h1 class="h2"><span class="anth-gradient-text">Hello LLM</span></h1>
+  <p class="lead mt-2 mb-0">Minimal end-to-end sample: the demo integration protocol + streaming chat via the unified gateway.</p>
+</section>
+
+{% include "common/chat_panel.html" with endpoint="/demos/hello-llm/chat/" default_message="Hi! I'm a chat demo driven by the Anthology unified gateway." %}
+{% endblock %}
+{% block extra_body %}
+<script src="{% static 'common/js/chat.js' %}" defer></script>
+{% endblock %}
