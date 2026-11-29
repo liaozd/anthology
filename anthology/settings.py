@@ -196,11 +196,13 @@ STORAGES = {
 }
 
 
-# Security (Caddy terminates TLS in production)
+# Security (TLS is terminated by a fronting gateway in production)
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-if not DEBUG:
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+# Secure cookies default on outside DEBUG (required once TLS fronts the app).
+# Set SESSION_COOKIE_SECURE=0 when serving plain HTTP (e.g. first bring-up on
+# a raw IP:port) or browsers will silently drop the session cookie.
+SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", not DEBUG)
+CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
 
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
