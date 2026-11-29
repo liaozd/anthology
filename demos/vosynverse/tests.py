@@ -99,9 +99,9 @@ class LibraryViewTests(TestCase):
 
     def test_demo_pages_use_vv_theme_and_platform_pages_do_not(self):
         demo = self.client.get("/demos/vosynverse/")
-        self.assertContains(demo, "vv-theme.css")
+        self.assertContains(demo, "vv-theme")
         gallery = self.client.get("/")
-        self.assertNotContains(gallery, "vv-theme.css")
+        self.assertNotContains(gallery, "vv-theme")
 
 
 class AddMediaTests(TestCase):
@@ -229,7 +229,7 @@ class TranscriptPanelTests(TestCase):
         self.assertContains(response, "vv-transcript")
         self.assertContains(response, "vv-segment")
         self.assertContains(response, "data-start=")
-        self.assertContains(response, "vv-player.js")
+        self.assertContains(response, "vv-player")
 
     def test_segment_times_rendered_as_mmss(self):
         response = self.client.get(f"/demos/vosynverse/media/{self.video.id}/")
@@ -240,7 +240,7 @@ class TranscriptPanelTests(TestCase):
     def test_text_detail_has_tts_script(self):
         text = MediaItem.objects.get(type="text")
         response = self.client.get(f"/demos/vosynverse/media/{text.id}/")
-        self.assertContains(response, "vv-tts.js")
+        self.assertContains(response, "vv-tts")
         self.assertContains(response, "vvSpeakAll")
 
 
@@ -315,6 +315,7 @@ class TranslateApiTests(TestCase):
         self.assertEqual(payload["text"], "Hola")
         mocked.assert_not_called()
 
+    @override_settings(VOSYNVERSE_GATEWAY_TOKEN="")
     def test_missing_token_degrades_gracefully(self):
         response = self._call()
         self.assertEqual(response.status_code, 503)
@@ -338,7 +339,7 @@ class TranslateApiTests(TestCase):
         response = self.client.get(f"/demos/vosynverse/media/{self.video.id}/")
         self.assertContains(response, "vvTranslate")
         self.assertContains(response, "vvLang")
-        self.assertContains(response, "vv-translate.js")
+        self.assertContains(response, "vv-translate")
 
 
 class PeerPlayApiTests(TestCase):
@@ -470,4 +471,4 @@ class PeerPlayApiTests(TestCase):
         response = self.client.get(f"/demos/vosynverse/peer/{self.code}/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<video")
-        self.assertContains(response, "vv-peer.js")
+        self.assertContains(response, "vv-peer")

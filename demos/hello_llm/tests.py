@@ -112,6 +112,7 @@ class ChatEndpointTests(TestCase):
         response = self.client.post(self.url, data=b"{bad", content_type="application/json")
         self.assertEqual(response.status_code, 400)
 
+    @override_settings(HELLO_LLM_GATEWAY_TOKEN="")
     def test_missing_gateway_token_503(self):
         response = self._post()
         self.assertEqual(response.status_code, 503)
