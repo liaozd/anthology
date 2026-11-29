@@ -105,9 +105,21 @@ TEMPLATES = [
 WSGI_APPLICATION = "anthology.wsgi.application"
 
 
-# Database: DATABASE_URL (postgres://user:pass@host:port/name) or SQLite fallback.
+# Database: DATABASE_URL (sqlite:///path or postgres://user:pass@host:port/name)
+# or SQLite fallback at BASE_DIR/db.sqlite3.
 
 def _parse_database_url(url):
+    if url.startswith("sqlite://"):
+        path = url[len("sqlite://"):]
+        while path.startswith("//"):
+            path = path[1:]
+        return {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": path,
+            # single-writer DB behind a threaded server: wait on locks instead
+            # of failing fast under concurrent gateway writes
+            "OPTIONS": {"timeout": 20},
+        }
     parsed = urlparse(url)
     if parsed.scheme not in ("postgres", "postgresql"):
         raise ValueError(f"Unsupported DATABASE_URL scheme: {parsed.scheme}")
@@ -131,6 +143,18 @@ else:
             "NAME": BASE_DIR / "db.sqlite3",
         }
     }
+
+
+# Cache: in-process memory (LocMem). Redis is deliberately deferred — swap the
+# backend via CACHE_BACKEND when a multi-process setup actually needs it.
+CACHES = {
+    "default": {
+        "BACKEND": env(
+            "CACHE_BACKEND", "django.core.cache.backends.locmem.LocMemCache"
+        ),
+        "LOCATION": "anthology-default",
+    }
+}
 
 
 AUTH_USER_MODEL = "common.User"

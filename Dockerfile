@@ -18,8 +18,11 @@ COPY --from=builder /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:$PATH"
 
 COPY . .
+# uid 1000 matches the typical first host user so the ./data bind mount
+# (SQLite file) stays writable on Linux VPS deployments too.
 RUN chmod +x docker-entrypoint.sh \
-    && useradd --create-home appuser \
+    && useradd -u 1000 --create-home appuser \
+    && mkdir -p /app/data \
     && chown -R appuser:appuser /app
 
 USER appuser

@@ -18,3 +18,14 @@ backups/
 
 # Editor/agent scratch
 .agents/
+.zcode
+/.windsurf/
+/.claude/
+/.qoder/
+/.devin/
+/.zcode/
+/.qwen/
+/.codex/
+/.lingma/
+/.qwen/
+/.agents/

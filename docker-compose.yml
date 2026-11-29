@@ -2,45 +2,18 @@ services:
   web:
     build: .
     restart: always
+    ports:
+      - "7991:8000" # external web port
     env_file: .env
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-anthology}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-anthology}
-    depends_on:
-      db:
-        condition: service_healthy
+      # SQLite lives on the host via the ./data bind mount (survives pulls/rebuilds)
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////app/data/db.sqlite3}
+    volumes:
+      - ./data:/app/data
     expose:
       - "8000"
 
-  db:
-    image: postgres:16-alpine
-    restart: always
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-anthology}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-anthology}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-anthology} -d ${POSTGRES_DB:-anthology}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  caddy:
-    image: caddy:2-alpine
-    restart: always
-    ports:
-      - "80:80"
-      - "443:443"
-    environment:
-      ANTHOLOGY_DOMAIN: ${ANTHOLOGY_DOMAIN:-anthology.lumiq.top}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - web
-
+  # Mock OpenAI upstream for local smoke tests; not started by default.
   mock:
     profiles: ["smoke"]
     image: python:3.12-slim
@@ -50,8 +23,3 @@ services:
     command: python /mock_upstream.py
     ports:
       - "9000:9000"
-
-volumes:
-  pgdata:
-  caddy_data:
-  caddy_config:
