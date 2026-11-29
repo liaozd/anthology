@@ -1,0 +1,12 @@
+.venv/
+.git/
+.gitignore
+.idea/
+.agents/
+openspec/
+db.sqlite3
+backups/
+.env
+staticfiles/
+**/__pycache__/
+**/*.pyc

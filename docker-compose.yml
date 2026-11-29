@@ -1,0 +1,57 @@
+services:
+  web:
+    build: .
+    restart: always
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-anthology}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-anthology}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-anthology}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-anthology}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-anthology} -d ${POSTGRES_DB:-anthology}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  caddy:
+    image: caddy:2-alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ANTHOLOGY_DOMAIN: ${ANTHOLOGY_DOMAIN:-anthology.lumiq.top}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+
+  mock:
+    profiles: ["smoke"]
+    image: python:3.12-slim
+    restart: "no"
+    volumes:
+      - ./scripts/mock_upstream.py:/mock_upstream.py:ro
+    command: python /mock_upstream.py
+    ports:
+      - "9000:9000"
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
