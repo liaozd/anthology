@@ -1,8 +1,17 @@
 # Anthology
 
-投标演示聚合平台([anthology.lumiq.top](https://anthology.lumiq.top)):Gallery 卡片展示各投标 demo + 统一 OpenAI 兼容 LLM 网关。Django 单体 + templates,无前端构建链,单 VPS Docker Compose 部署。
+**本项目主要是我的 Demo 作品集**:接投标 / 外包项目时,每个项目的可运行演示都会作为一个独立 Django app 接入这里(`demos/`),由 Gallery 首页统一展示,客户凭发放的账号在线体验。仓库其余部分(Gallery / 访问控制 / LLM 网关 / 部署链路)是为快速承载新 demo 搭的可复用底座。
 
-架构决策与设计细节见 `openspec/changes/anthology-mvp-foundation/design.md`(D1–D8)。
+- **线上地址**:[anthology.lumiq.top](https://anthology.lumiq.top)
+- 平台形态:Django 单体 + templates,无前端构建链,单 VPS Docker Compose 部署,统一 OpenAI 兼容 LLM 网关
+- 架构决策与设计细节见 `openspec/changes/anthology-mvp-foundation/design.md`(D1–D8)
+
+## 已收录 demos
+
+| Demo | 说明 |
+|---|---|
+| [VosynVerse](https://anthology.lumiq.top/demos/vosynverse/) | 多语言媒体平台 MVP(投标 demo) |
+| [hello-llm](https://anthology.lumiq.top/demos/hello-llm/) | 平台接入模板:权限 + 网关聊天示例 |
 
 ## 本地开发
 
