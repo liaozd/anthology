@@ -58,6 +58,12 @@
 - 配套 env 调整(已有开关,无需改代码):`CSRF_TRUSTED_ORIGINS=https://anthology.lumiq.top`、**删除 `SESSION_COOKIE_SECURE=0`**(恢复 Secure cookie)、`ALLOWED_HOSTS` 已含域名、CORS 白名单按需加外部前端域。
 - 纳入 tasks 作为运维 checklist,完成以 `https://anthology.lumiq.top/healthz/` 200 为验收。
 
+### D7:SEO 打磨与语言边界(2026-11-30 探索确认)
+
+- 修复组(标签级,零新依赖):favicon(实体图标 + `/favicon.ico` 路由 + 全站 head link)、`twitter:card`(与 OG 同源数据)、canonical(新增 `CANONICAL_ORIGIN` env 指向规范 origin,缺省回退当前请求 host;HTTPS 域名落地后设为 `https://anthology.lumiq.top`,避免裸 IP 与域名双 URL 抢收录)、`<html lang>` 修正为 `en`(全站文案已是英文)、案例页嵌 JSON-LD(`SoftwareApplication`,字段取自案例元数据)。
+- **语言边界(解决原开放问题)**:双语止于仓库最外层 README(`README.md` / `README.zh-CN.md`,已对齐);站点与全部项目内容(demo 页、案例页)纯英文——不做 per-project 双语、不引入 Django i18n、无 hreflang 矩阵。中文受众场景出现时再议(轻量方案:首页 hero 加 `lang="zh-hans"` 中文简介块,不动 URL 结构)。
+- 替代方案:site 级 `/zh/` URL + hreflang(为 4 页站点引入整套 i18n 机制,否决);中文内容对爬虫不可见的取舍已被接受(单语言单 URL)。
+
 ## Risks / Trade-offs
 
 - [DRF 引入攻击面与体积] → 只读 + 显式 405 + JSON-only renderer + 关闭 browsable;依赖锁定在 uv.lock,无传递性重型扩展。
@@ -69,5 +75,5 @@
 ## Open Questions
 
 - EdgeOne 侧首个 SPA 前端(调用 `/api/v1/` + 网关)是否作为下一个独立 change——待首个有真实前端的投标确定后启动。
-- 案例页是否需要多语言(中英双语内容)——当前客户为英语客户,内容将以英文撰写;若后续出现中文受众再议。
+- ~~案例页是否需要多语言~~ → 已解决:见 D7 语言边界(2026-11-30)——双语止于 README,项目内容纯英文。
 - `api` app 与 `gallery` 的边界(直接读模型 vs 经 serializer 解耦)在实现时按 DRF 惯例落地,不构成行为差异。

@@ -27,13 +27,13 @@
 
 ## 5. CI 质量门
 
-- [ ] 5.1 `.github/workflows/ci.yml`:push main + 全部 PR 触发 → setup-uv → `uv sync --frozen` → `manage.py check` → `manage.py test`(SQLite,无外部服务);验证:本地等价命令全绿
+- [x] 5.1 `.github/workflows/ci.yml`:push main + 全部 PR 触发 → setup-uv → `uv sync --frozen` → `manage.py check` → `manage.py test`(SQLite,无外部服务);验证:本地等价命令全绿
 - [ ] 5.2 中英文 README 加 workflow 徽章;验证:推送后首跑通过、徽章显示绿
 
 ## 6. 部署与运维
 
-- [ ] 6.1 更新 `docs/demo-onboarding.md`(案例内容声明步骤)与中英 README 索引链接一致性;验证:文档走查
-- [ ] 6.2 `./deploy_remote.sh` 部署到 VPS;线上冒烟:`/api/v1/projects/`、`/api/docs/`、`/sitemap.xml`、`/robots.txt`、`/cases/hello-llm/` 全部符合预期
+- [x] 6.1 更新 `docs/demo-onboarding.md`(案例内容声明步骤)与中英 README 索引链接一致性;验证:文档走查
+- [x] 6.2 `./deploy_remote.sh` 部署到 VPS;线上冒烟:`/api/v1/projects/`、`/api/docs/`、`/sitemap.xml`、`/robots.txt`、`/cases/hello-llm/` 全部符合预期
 - [ ] 6.3 域名 HTTPS 接入(运维 checklist):DNS 解析 → EdgeOne/Caddy 前置 → env 调整(`CSRF_TRUSTED_ORIGINS=https://anthology.lumiq.top`、删除 `SESSION_COOKIE_SECURE=0`)→ 验收 `https://anthology.lumiq.top/healthz/` 200,登录/案例页/API 复验,裸 IP 访问策略确认(保留或重定向)
 - [ ] 6.4 确认后推送 GitHub(启用 Actions 必需);验证:CI 首跑绿、badge 生效
 
@@ -44,3 +44,10 @@
 ## Workflow follow-up
 
 - 若首个 EdgeOne SPA 前端启动,另开 change 打通 CORS + 真实前端调用 `/api/v1/`(design.md Open Questions)。
+
+## 8. SEO 打磨(语言边界已确认,见 design D7)
+
+- [x] 8.1 favicon:生成品牌图标,`/favicon.ico` 路由 + 全站 head `link rel="icon"`;测试:`/favicon.ico` 200 且 head 含 icon link
+- [x] 8.2 `twitter:card`(与 OG 同源)+ canonical(`CANONICAL_ORIGIN` env,缺省回退请求 host);测试:首页与案例页 head 断言
+- [x] 8.3 `<html lang="en">` 修正;测试:平台页面 lang 断言
+- [x] 8.4 案例页 JSON-LD(`SoftwareApplication`,字段取自案例元数据);测试:JSON 可解析且字段与元数据一致

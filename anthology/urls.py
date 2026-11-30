@@ -6,7 +6,7 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from common.forms import ExpiryAuthenticationForm
-from common.views import healthz, robots_txt
+from common.views import favicon_ico, healthz, robots_txt
 from gallery.sitemaps import CaseStudySitemap, ProjectSitemap, StaticViewSitemap
 
 urlpatterns = [
@@ -20,6 +20,7 @@ urlpatterns = [
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("healthz/", healthz),
     path("robots.txt", robots_txt),
+    path("favicon.ico", favicon_ico),
     path(
         "sitemap.xml",
         sitemap,

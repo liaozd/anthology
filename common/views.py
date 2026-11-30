@@ -1,9 +1,16 @@
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
+from django.templatetags.static import static
 
 
 def healthz(request):
     """Deployment health probe."""
     return JsonResponse({"status": "ok"})
+
+
+def favicon_ico(request):
+    """Browsers request /favicon.ico by convention; 302 to the hashed asset
+    (temporary so a future re-hash never poisons a cached permanent redirect)."""
+    return HttpResponseRedirect(static("theme/img/favicon-32.png"))
 
 
 def robots_txt(request):

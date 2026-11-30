@@ -41,3 +41,47 @@
 #### Scenario: 分享预览可渲染
 - **WHEN** 抓取案例页或首页的 HTML head
 - **THEN** 存在 `og:title`/`og:description`/`og:image` 与 `title`/`description`,内容取自该 demo 的案例元数据(而非占位文案)
+
+### Requirement: 站点图标
+
+站点提供品牌 favicon,浏览器标签页与书签可识别。
+
+#### Scenario: favicon 可访问
+- **WHEN** GET `/favicon.ico`
+- **THEN** 返回 200 图标响应,且全站页面 head 存在指向该图标的 `link rel="icon"` 标签
+
+### Requirement: 分享卡片增强
+
+在 OG 之外提供 Twitter/Slack 等渠道的卡片元数据,与 OG 同源。
+
+#### Scenario: twitter 卡片
+- **WHEN** 抓取首页或案例页的 HTML head
+- **THEN** 存在 `twitter:card`,且 `twitter:title`/`twitter:description`/`twitter:image` 与对应 OG 标签同源一致
+
+### Requirement: 规范链接
+
+每个公开页面声明 canonical,指向规范 origin 下的自身规范 URL,避免多入口(裸 IP/域名)争抢收录。
+
+#### Scenario: canonical 指向规范 origin
+- **WHEN** 配置 env `CANONICAL_ORIGIN=https://anthology.lumiq.top` 后访问任意公开页面
+- **THEN** head 的 `link rel="canonical"` 指向该 origin 下的页面路径
+
+#### Scenario: 未配置时回退
+- **WHEN** 未设置 `CANONICAL_ORIGIN`
+- **THEN** canonical 回退为当前请求 host 下的页面路径
+
+### Requirement: 页面语言标记
+
+全站客户可见内容为英文,页面语言标记与内容一致。
+
+#### Scenario: html lang 修正
+- **WHEN** 抓取任意平台页面
+- **THEN** `<html lang="en">`;页面中若存在非英文内容块,其元素标注对应的 `lang`
+
+### Requirement: 案例页结构化数据
+
+案例页嵌机器可读的 JSON-LD 结构化数据。
+
+#### Scenario: 结构化数据可解析
+- **WHEN** 抓取案例页
+- **THEN** 存在可解析的 JSON-LD(`SoftwareApplication` 或 `CreativeWork`),`name`/`description`/`url` 等字段取自该 demo 的案例元数据

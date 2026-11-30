@@ -1,3 +1,5 @@
+import json
+
 from django.http import Http404
 from django.shortcuts import render
 
@@ -25,6 +27,27 @@ def case_study(request, slug):
     if not project.has_case_study:
         raise Http404("No project matches the given slug.")
     og_image = project.case_og_image or "theme/img/og-default.png"
+    # schema.org structured data for the case study. Django's json_script
+    # hardcodes type="application/json", so embed manually; escaping <, >, &
+    # keeps the JSON safe inside a script tag.
+    case_jsonld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            "name": project.title,
+            "description": project.case_solution,
+            "applicationCategory": "DemoApplication",
+            "operatingSystem": "Web",
+            "url": request.build_absolute_uri(f"/cases/{project.slug}/"),
+            "author": {"@type": "Organization", "name": "Anthology"},
+        }
+    ).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
     return render(
-        request, "gallery/case_study.html", {"project": project, "og_image": og_image}
+        request,
+        "gallery/case_study.html",
+        {
+            "project": project,
+            "og_image": og_image,
+            "case_jsonld": case_jsonld,
+        },
     )

@@ -10,7 +10,7 @@
 
 - **公开 REST API**:版本化只读接口 `/api/v1/`(项目列表/详情、demo 公开数据),DRF 实现,drf-spectacular 自动生成 OpenAPI schema,`/api/schema.yaml` + Swagger UI 文档页;为 EdgeOne 外部前端与小程序提供正式对接面。
 - **案例页(case study)**:每个 demo 一页结构化案例叙事(问题 → 方案 → 技术栈 → 成果/截图),Gallery 卡片对有案例页的 demo 增加入口链接。
-- **SEO 与发现层**:`sitemap.xml`、`robots.txt`、页面级 meta/OG 卡片(标题/描述/预览图),首屏观感与搜索引擎可发现性。
+- **SEO 与发现层**:`sitemap.xml`、`robots.txt`、页面级 meta/OG 卡片(标题/描述/预览图),首屏观感与搜索引擎可发现性;SEO 打磨组——favicon、`twitter:card`、canonical(`CANONICAL_ORIGIN`)、`html lang` 修正、案例页 JSON-LD。语言边界确认(2026-11-30):双语止于仓库 README,站点与项目内容纯英文,不做 i18n。
 - **CI**:GitHub Actions 在 push/PR 上跑 `manage.py check` + 全量测试(uv 工作流),README 加绿色徽章;重启此前"暂缓 CI/CD"的决定并记录理由。
 - **域名 HTTPS(运维)**:EdgeOne/Caddy 前置 + DNS + `CSRF_TRUSTED_ORIGINS`/cookie 安全开关调整的部署 checklist,替代裸 IP 访问。
 

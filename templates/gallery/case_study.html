@@ -7,7 +7,12 @@
   <meta property="og:title" content="{{ project.title }} — Anthology case study">
   <meta property="og:description" content="{{ project.case_solution|truncatechars:200 }}">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static og_image %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ project.title }} — Anthology case study">
+  <meta name="twitter:description" content="{{ project.case_solution|truncatechars:200 }}">
+  <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static og_image %}">
 {% endblock %}
+{% block extra_head %}<script id="case-ld" type="application/ld+json">{{ case_jsonld|safe }}</script>{% endblock %}
 {% block content %}
 <article class="case-study">
   <header class="anth-hero">

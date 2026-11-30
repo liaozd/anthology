@@ -102,6 +102,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "common.context_processors.canonical_origin",
             ],
         },
     },
@@ -210,6 +211,11 @@ SESSION_COOKIE_SECURE = env_bool("SESSION_COOKIE_SECURE", not DEBUG)
 CSRF_COOKIE_SECURE = env_bool("CSRF_COOKIE_SECURE", not DEBUG)
 
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+
+# Canonical origin used in <link rel="canonical">; set to the public site URL
+# (e.g. https://anthology.lumiq.top) once TLS fronts the app so bare-IP and
+# domain entries don't compete for indexing. Falls back to the request host.
+CANONICAL_ORIGIN = env("CANONICAL_ORIGIN")
 
 # XFrameOptions defaults to SAMEORIGIN: iframe embedding is allowed on our own
 # domain (platform embed host pages) and nowhere else.

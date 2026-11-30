@@ -1,18 +1,25 @@
 {% load static %}
 <!doctype html>
-<html lang="zh-hans" data-bs-theme="dark">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# Referencing csrf_token forces the CSRF cookie onto every page — the chat panel needs it even for anonymous visitors. #}
   <meta name="csrf-token" content="{{ csrf_token }}">
   <title>{% block title %}Anthology{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'theme/img/favicon-32.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'theme/img/apple-touch-icon.png' %}">
+  <link rel="canonical" href="{{ canonical_origin }}{{ request.path }}">
   {% block meta %}
   <meta name="description" content="Anthology — a portfolio of runnable bid demos backed by a unified LLM gateway.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Anthology — Bid demo gallery">
   <meta property="og:description" content="Each card is a runnable demo built for a client bid.">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'theme/img/og-default.png' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Anthology — Bid demo gallery">
+  <meta name="twitter:description" content="Each card is a runnable demo built for a client bid.">
+  <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'theme/img/og-default.png' %}">
   {% endblock %}
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'theme/css/theme.css' %}">
