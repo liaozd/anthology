@@ -2,7 +2,7 @@
 
 ## Context
 
-平台已是完整的可部署单体(124 测试,单容器 SQLite,`deploy.sh`/`deploy_remote.sh` 双部署路径),可见性判定收敛在 `common/permissions.py`,demo 元数据经 `anthology_meta.py` 声明、`sync_projects` upsert 进 `gallery.Project`。当前仅有的 API 是 LLM 网关 `/api/llm/v1/*`;页面全部模板直出;无 CI;线上裸 `IP:7991` 纯 http(SESSION_COOKIE_SECURE=0)。动机与范围见 proposal.md — Why。
+平台已是完整的可部署单体(124 测试,单容器 SQLite,当前 `deploy.sh`/`deploy_remote.sh` 双部署路径;本次收敛为服务器内 `deploy.sh` 单入口并删除 `deploy_remote.sh`),可见性判定收敛在 `common/permissions.py`,demo 元数据经 `anthology_meta.py` 声明、`sync_projects` upsert 进 `gallery.Project`。当前仅有的 API 是 LLM 网关 `/api/llm/v1/*`;页面全部模板直出;无 CI;线上裸 `IP:7991` 纯 http(SESSION_COOKIE_SECURE=0)。动机与范围见 proposal.md — Why。
 
 ## Goals / Non-Goals
 
@@ -52,11 +52,16 @@
 - 重启"暂缓 CI/CD"的理由:原暂缓针对的是部署自动化(CD)与脚手架;本 change 的 CI 是纯质量门,零部署环节、零成本、且是求职信号的核心件。CD 仍暂缓。
 - 触发:push 到 main + 全部 PR;失败即红即阻塞合并信号。
 
-### D6:HTTPS 为运维 checklist,不新增代码能力
+### D6:生产部署 = 腾讯云 ECS + 宿主 nginx,服务器内手动 deploy.sh
 
-- 推荐路径:EdgeOne 前置(域名已在生态内)→ 回源 VPS:7991;备选服务器 Caddy 容器。DNS 解析 + 证书自动签发。
-- 配套 env 调整(已有开关,无需改代码):`CSRF_TRUSTED_ORIGINS=https://anthology.lumiq.top`、**删除 `SESSION_COOKIE_SECURE=0`**(恢复 Secure cookie)、`ALLOWED_HOSTS` 已含域名、CORS 白名单按需加外部前端域。
-- 纳入 tasks 作为运维 checklist,完成以 `https://anthology.lumiq.top/healthz/` 200 为验收。
+- **机房约束**:`lumiq.top` 已通过腾讯云备案,阿里云为其接入商;大陆阿里云节点因无阿里云接入备案会按域名拦截 Web 流量(实测 80/443/7991 携带域名 Host 或 SNI 均被拦,裸 IP 放行)。因此生产环境落在腾讯云 ECS,机房必须与备案接入商一致;换一台大陆阿里云机器不能解除拦截。
+- **拓扑**:浏览器 → 宿主 nginx(443,certbot 签发的 anthology 域名证书)→ `127.0.0.1:7991` → web 容器 → Django;SQLite 继续 bind mount 到宿主机 `./data/`。复用腾讯机现有 nginx 与 certbot,不引入 Caddy 容器;EdgeOne 回源大陆阿里云仍会被拦,故不采用。
+- **部署入口**:服务器保留 git clone(`/opt/anthology`),用户 SSH 进服务器后手动执行 `./deploy.sh`;本机不再 rsync/scp,也不保留 SSH 包装脚本,删除 `deploy_remote.sh`。CD 仍暂缓(见 D5)。
+- **deploy.sh 顺序**:强制 git checkout + `git pull --ff-only` → web 在运行时先用 sqlite3 backup API 备份 → 将当前 `anthology:latest` tag 为 `anthology:previous` → `docker compose build web` → 容器内全量测试 → `docker compose up -d web` → `:7991/healthz` 200。删除 `--skip-tests`,保持"测试失败不 up"铁律。
+- **镜像与端口**:compose 为 web 增加 `image: anthology:latest`,构建产物有稳定 tag 供回滚;端口从 `7991:8000` 收回为 `127.0.0.1:7991:8000`,只由宿主 nginx 反代。`.dockerignore` 必须新增 `data/`,防止服务器构建时把生产 SQLite 打进镜像。
+- **回滚边界**:健康检查失败时切回 `anthology:previous` 并 `docker compose up -d --no-build web`;容器入口可能已执行 migrate,因此不自动还原 DB,脚本明确打印警告与本次备份路径,数据库恢复由人工判断。
+- **env 与合规展示**:`ALLOWED_HOSTS` 含 `anthology.lumiq.top`,设置 `CSRF_TRUSTED_ORIGINS` / `CANONICAL_ORIGIN=https://anthology.lumiq.top`,删除 `SESSION_COOKIE_SECURE=0` / `CSRF_COOKIE_SECURE=0` 恢复 Secure cookie;新增 `ICP_FILING_NUMBER` env,footer 渲染备案号与 MIIT 链接,未配置时不渲染。
+- **验收**:`https://anthology.lumiq.top/healthz/` 严格证书校验 200,登录 / 案例页 / API 复验,footer 备案号可见;裸 IP 访问策略确认关闭或重定向。
 
 ### D7:SEO 打磨与语言边界(2026-11-30 探索确认)
 
@@ -71,6 +76,8 @@
 - [OG 截图资产没人维护] → og_image 可选 + 站点默认图回退;案例页不因缺图不可发布。
 - [CI 依赖 GitHub 免费额度] → public 仓库免费且充裕;workflow 控制在 10 分钟内,失败信号直达 PR。
 - [HTTPS 迁移瞬间登录态失效] → Secure cookie 开关注销导致旧会话失效,属一次性可接受;checklist 安排在低峰执行。
+- [腾讯机与其他站点共享 nginx] → 只新增 anthology server block,`nginx -t` 通过后才 reload,不碰现有站点配置与证书。
+- [SQLite migrate 无法随镜像回滚] → up 前一致性备份;失败时只回滚镜像并打印备份路径,DB 恢复需人工判断。
 
 ## Open Questions
 

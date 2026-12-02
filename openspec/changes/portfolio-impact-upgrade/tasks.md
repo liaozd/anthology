@@ -33,8 +33,14 @@
 ## 6. 部署与运维
 
 - [x] 6.1 更新 `docs/demo-onboarding.md`(案例内容声明步骤)与中英 README 索引链接一致性;验证:文档走查
-- [x] 6.2 `./deploy_remote.sh` 部署到 VPS;线上冒烟:`/api/v1/projects/`、`/api/docs/`、`/sitemap.xml`、`/robots.txt`、`/cases/hello-llm/` 全部符合预期
-- [ ] 6.3 域名 HTTPS 接入(运维 checklist):DNS 解析 → EdgeOne/Caddy 前置 → env 调整(`CSRF_TRUSTED_ORIGINS=https://anthology.lumiq.top`、删除 `SESSION_COOKIE_SECURE=0`)→ 验收 `https://anthology.lumiq.top/healthz/` 200,登录/案例页/API 复验,裸 IP 访问策略确认(保留或重定向)
+- [x] 6.2 旧 rsync 路径 `./deploy_remote.sh` 曾用于 VPS 部署;线上冒烟:`/api/v1/projects/`、`/api/docs/`、`/sitemap.xml`、`/robots.txt`、`/cases/hello-llm/` 全部符合预期(本次由 6.3 收敛替换)
+- [ ] 6.3.1 腾讯云 ECS preflight 与一次性 provisioning:确认 Docker Engine + Compose、资源、现有 nginx/certbot;在 `/opt/anthology` git clone,创建 `.env` 与 `data/`;验证服务器内 `/healthz/` 可达
+- [x] 6.3.2 部署脚本收敛:重写 `deploy.sh`(强制 git pull → SQLite 备份 → 镜像 tag → build web → 全量测试 → up web → healthz → 失败回滚镜像),删除 `--skip-tests`;删除 `deploy_remote.sh`;更新 `docs/deployment.md` 为服务器内手动部署
+- [x] 6.3.3 镜像与端口安全:`docker-compose.yml` 增加 `image: anthology:latest` 并改为 `127.0.0.1:7991:8000`;`.dockerignore` 增加 `data/`;验证构建上下文不含 SQLite/`.env`
+- [ ] 6.3.4 SQLite 迁移:在阿里云用 backup API 生成一致性快照,传输到腾讯机并做恢复演练;核对项目/demo/token 数据与迁移前一致
+- [ ] 6.3.5 nginx + certbot + 域名 env:新增 anthology server block(不改现有站点),证书签发,`nginx -t` 后 reload;配置 `ALLOWED_HOSTS`、`CSRF_TRUSTED_ORIGINS`、`CANONICAL_ORIGIN`,恢复 Secure cookie
+- [ ] 6.3.6 DNS 切换与验收:`anthology.lumiq.top` A 记录指向腾讯 ECS;严格证书校验 `https://anthology.lumiq.top/healthz/` 200,登录 / 案例页 / API 复验;确认裸 IP 访问关闭或重定向
+- [x] 6.3.7 ICP footer:新增 `ICP_FILING_NUMBER` env 与全站 footer 展示(备案号 + MIIT 链接),未配置时不渲染;测试任意平台页面均包含正确备案信息
 - [ ] 6.4 确认后推送 GitHub(启用 Actions 必需);验证:CI 首跑绿、badge 生效
 
 ## 7. 收尾

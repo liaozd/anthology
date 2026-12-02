@@ -85,3 +85,15 @@
 #### Scenario: 结构化数据可解析
 - **WHEN** 抓取案例页
 - **THEN** 存在可解析的 JSON-LD(`SoftwareApplication` 或 `CreativeWork`),`name`/`description`/`url` 等字段取自该 demo 的案例元数据
+
+### Requirement: ICP 备案号展示
+
+全站 footer 展示 `lumiq.top` 的 ICP 备案号,并链接到工信部备案查询系统。
+
+#### Scenario: footer 展示备案号
+- **WHEN** 配置 `ICP_FILING_NUMBER` 后抓取任意平台页面
+- **THEN** footer 包含该备案号,以及指向 `https://beian.miit.gov.cn/` 的链接
+
+#### Scenario: 未配置备案号
+- **WHEN** 未配置 `ICP_FILING_NUMBER`
+- **THEN** footer 不渲染空链接或占位文案

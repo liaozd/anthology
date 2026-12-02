@@ -10,3 +10,10 @@ def canonical_origin(request):
     if not origin:
         origin = f"{request.scheme}://{request.get_host()}"
     return {"canonical_origin": origin}
+
+
+def icp_filing_number(request):
+    """Expose the optional ICP filing number for the public footer."""
+    from django.conf import settings
+
+    return {"icp_filing_number": getattr(settings, "ICP_FILING_NUMBER", "")}

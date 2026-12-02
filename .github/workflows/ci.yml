@@ -1,6 +1,6 @@
 name: CI
 
-# Quality gate only — deployment stays manual (deploy.sh / deploy_remote.sh).
+# Quality gate only — deployment stays manual (server-side deploy.sh).
 on:
   push:
     branches: [main]

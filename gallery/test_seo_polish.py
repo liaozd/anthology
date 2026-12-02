@@ -81,3 +81,25 @@ class JsonLdTests(TestCase):
         self.assertEqual(data["name"], project.title)
         self.assertEqual(data["description"], project.case_solution)
         self.assertEqual(data["url"], "http://testserver/cases/open/")
+
+
+class IcpFilingTests(TestCase):
+    def setUp(self):
+        make_project("open")
+
+    @override_settings(ICP_FILING_NUMBER="京ICP备2026000000号-1")
+    def test_configured_number_and_miit_link_render_on_platform_pages(self):
+        for url in ("/", "/accounts/login/", "/cases/open/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, "京ICP备2026000000号-1")
+                self.assertContains(response, 'href="https://beian.miit.gov.cn/"')
+                self.assertContains(response, 'rel="noopener noreferrer"')
+
+    @override_settings(ICP_FILING_NUMBER="")
+    def test_unconfigured_number_renders_no_link_or_placeholder(self):
+        for url in ("/", "/accounts/login/", "/cases/open/"):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertNotContains(response, "beian.miit.gov.cn")
+                self.assertNotContains(response, "ICP")

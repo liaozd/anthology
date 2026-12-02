@@ -103,6 +103,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "common.context_processors.canonical_origin",
+                "common.context_processors.icp_filing_number",
             ],
         },
     },
@@ -216,6 +217,9 @@ CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 # (e.g. https://anthology.lumiq.top) once TLS fronts the app so bare-IP and
 # domain entries don't compete for indexing. Falls back to the request host.
 CANONICAL_ORIGIN = env("CANONICAL_ORIGIN")
+
+# ICP filing number shown in the public footer; empty disables the MIIT link.
+ICP_FILING_NUMBER = env("ICP_FILING_NUMBER")
 
 # XFrameOptions defaults to SAMEORIGIN: iframe embedding is allowed on our own
 # domain (platform embed host pages) and nowhere else.

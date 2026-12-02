@@ -63,7 +63,12 @@
   <footer class="anth-footer py-3">
     <div class="container d-flex justify-content-between flex-wrap gap-2">
       <span>Anthology · anthology.lumiq.top</span>
-      <span>Django + unified LLM gateway</span>
+      <span class="d-flex align-items-center gap-2">
+        <span>Django + unified LLM gateway</span>
+        {% if icp_filing_number %}
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{{ icp_filing_number }}</a>
+        {% endif %}
+      </span>
     </div>
   </footer>
 

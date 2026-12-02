@@ -1,9 +1,10 @@
 services:
   web:
     build: .
+    image: anthology:latest
     restart: always
     ports:
-      - "7991:8000" # external web port
+      - "127.0.0.1:7991:8000" # host nginx reverse proxy
     env_file: .env
     environment:
       # SQLite lives on the host via the ./data bind mount (survives pulls/rebuilds)
