@@ -231,8 +231,9 @@ CANONICAL_ORIGIN = env("CANONICAL_ORIGIN")
 # ICP filing number shown in the public footer; empty disables the MIIT link.
 ICP_FILING_NUMBER = env("ICP_FILING_NUMBER")
 
-# XFrameOptions defaults to SAMEORIGIN: iframe embedding is allowed on our own
-# domain (platform embed host pages) and nowhere else.
+# XFrameOptions keeps Django's default DENY: platform pages are never framed
+# by anyone. The platform only acts as the *parent* of iframes (the embed host
+# pages); the framed applications decide their own frame-ancestors policy.
 
 
 # CORS: external frontends (EdgeOne-deployed React/Vue) that may call the APIs.

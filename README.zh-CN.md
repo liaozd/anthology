@@ -24,8 +24,8 @@
 | 主题 | 文档 |
 |---|---|
 | 本地开发(uv) | [docs/development.md](docs/development.md) |
-| 部署与运维(首次部署 / 日常再部署 / 备份恢复 / 故障排查) | [docs/deployment.md](docs/deployment.md) |
-| 新增投标 demo 接入 checklist | [docs/demo-onboarding.md](docs/demo-onboarding.md) |
+| 部署与运维(首次部署 / 日常再部署 / 备份恢复 / 路径挂载外部应用 / 故障排查) | [docs/deployment.md](docs/deployment.md) |
+| 新增投标 demo / 外部项目(独立仓库与部署、路径挂载 + 统一登录)接入 | [docs/demo-onboarding.md](docs/demo-onboarding.md) |
 | LLM 网关(token / 限流 / 用量) | [docs/gateway.md](docs/gateway.md) |
 
 架构决策与设计细节:`openspec/changes/anthology-mvp-foundation/design.md`(D1–D8)。

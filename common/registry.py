@@ -1,23 +1,27 @@
-"""Demo app registration protocol.
+"""Project registration protocol.
 
 Each bid demo app declares a `META` object in its `anthology_meta.py`
-module. The gallery upserts these declarations into `gallery.Project`
-via `manage.py sync_projects`; the admin then owns visibility/granting.
+module, each external project in a module under `gallery/external/`. The
+gallery upserts these declarations into `gallery.Project` via
+`manage.py sync_projects`; the admin then owns visibility/granting.
 """
 from dataclasses import dataclass, field
 from importlib import import_module
+from urllib.parse import urlparse
 
 
 @dataclass(frozen=True)
 class CaseStudy:
-    """Code-declared case-study narrative for a demo. `stack`/`results` are
-    newline-separated items; `og_image` is an optional static file path."""
+    """Code-declared case-study narrative for a project. `stack`/`results` are
+    newline-separated items; `og_image` is an optional static file path.
+    `screenshots` is an ordered sequence of `(static_path, caption)` pairs."""
 
     problem: str = ""
     solution: str = ""
     stack: str = ""
     results: str = ""
     og_image: str = ""
+    screenshots: tuple = field(default_factory=tuple)
 
 
 @dataclass(frozen=True)
@@ -28,7 +32,47 @@ class DemoMeta:
     tags: tuple = field(default_factory=tuple)
     url_prefix: str = ""
     initial_visibility: str = "public"
+    repo_url: str = ""
     case_study: CaseStudy | None = None
+
+
+@dataclass(frozen=True)
+class ExternalProjectMeta:
+    """A project that lives outside this repo (own repository and/or deployment).
+
+    `url` is where the application itself is served: an http(s) URL, or a
+    site-relative path when it is mounted behind this platform's entry
+    nginx. `embed` shows it inside the platform's embed host page instead of
+    redirecting to it.
+    """
+
+    slug: str
+    title: str
+    url: str
+    summary: str = ""
+    tags: tuple = field(default_factory=tuple)
+    repo_url: str = ""
+    embed: bool = False
+    initial_visibility: str = "public"
+    case_study: CaseStudy | None = None
+
+
+def project_url_error(url, *, allow_empty=False):
+    """Why `url` cannot be used as a project address, or "" when it is valid.
+
+    Accepts http(s) URLs and site-relative paths that start with a single "/"
+    (so "//host" and "/\\host" cannot resolve to an off-site address).
+    """
+    if not url:
+        return "" if allow_empty else "address is required"
+    if url.startswith("/"):
+        if url.startswith("//") or url[1:].startswith("\\"):
+            return "site-relative paths must start with a single '/'"
+        return ""
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return "must be an http(s) URL or a site-relative path"
+    return ""
 
 
 def iter_demo_metas():

@@ -41,10 +41,57 @@ class ProjectListTests(TestCase):
         item = response.json()["results"][0]
         self.assertEqual(
             set(item.keys()),
-            {"slug", "title", "summary", "tags", "entry_url", "case_url"},
+            {
+                "slug",
+                "title",
+                "summary",
+                "tags",
+                "kind",
+                "repo_url",
+                "entry_url",
+                "case_url",
+            },
         )
         self.assertEqual(item["entry_url"], "/demos/open/")
+        self.assertEqual(item["kind"], "demo")
+        self.assertIsNone(item["repo_url"])
         self.assertIsNone(item["case_url"])
+
+    def test_external_entry_url_follows_launch_mode(self):
+        self.public.delete()
+        Project.objects.create(
+            slug="linked",
+            title="Linked",
+            kind=Project.Kind.EXTERNAL,
+            external_url="https://example.com/app/",
+            repo_url="https://example.com/app/repo",
+            summary="s",
+        )
+        Project.objects.create(
+            slug="framed",
+            title="Framed",
+            kind=Project.Kind.EXTERNAL,
+            external_url="/ext/framed/",
+            embed=True,
+            summary="s",
+        )
+        Project.objects.create(
+            slug="hidden",
+            title="Hidden",
+            kind=Project.Kind.EXTERNAL,
+            external_url="https://example.com/hidden/",
+            visibility=Project.Visibility.RESTRICTED,
+        )
+        items = {item["slug"]: item for item in self.client.get("/api/v1/projects/").json()["results"]}
+        self.assertEqual(items["linked"]["entry_url"], "/go/linked/")
+        self.assertEqual(items["framed"]["entry_url"], "/embed/framed/")
+        self.assertEqual(items["linked"]["kind"], "external")
+        self.assertEqual(
+            items["linked"]["repo_url"], "https://example.com/app/repo"
+        )
+        self.assertNotIn("hidden", items)
+        response = self.client.get("/api/v1/projects/hidden/")
+        self.assertEqual(response.status_code, 404)
 
     def test_list_paginated(self):
         for i in range(21):

@@ -10,12 +10,18 @@ from gallery.models import Project
 
 
 class ProjectPublicSerializer(serializers.ModelSerializer):
-    entry_url = serializers.CharField(source="url_prefix", read_only=True)
+    entry_url = serializers.CharField(read_only=True)
+    repo_url = serializers.SerializerMethodField()
     case_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Project
-        fields = ["slug", "title", "summary", "tags", "entry_url", "case_url"]
+        fields = ["slug", "title", "summary", "tags", "kind", "repo_url", "entry_url", "case_url"]
+
+    @extend_schema_field(serializers.CharField(allow_null=True))
+    @extend_schema_field(serializers.URLField(allow_null=True))
+    def get_repo_url(self, obj):
+        return obj.repo_url or None
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_case_url(self, obj):

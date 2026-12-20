@@ -24,8 +24,8 @@
 | Topic | Doc |
 |---|---|
 | Local development (uv) | [docs/development.md](docs/development.md) |
-| Deployment & ops runbook (first deploy, redeploys, backup/restore, troubleshooting) | [docs/deployment.md](docs/deployment.md) |
-| Adding a new demo (checklist) | [docs/demo-onboarding.md](docs/demo-onboarding.md) |
+| Deployment & ops runbook (first deploy, redeploys, backup/restore, path-mounting external apps, troubleshooting) | [docs/deployment.md](docs/deployment.md) |
+| Adding a demo or an external project (own repo/deployment, path-mounted behind the platform login) | [docs/demo-onboarding.md](docs/demo-onboarding.md) |
 | LLM gateway (tokens, rate limiting, usage) | [docs/gateway.md](docs/gateway.md) |
 
 Architecture decisions & design notes: `openspec/changes/anthology-mvp-foundation/design.md` (D1–D8).

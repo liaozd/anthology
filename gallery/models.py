@@ -27,6 +27,10 @@ class Project(models.Model):
     restricted users/groups, is_active).
     """
 
+    class Kind(models.TextChoices):
+        DEMO = "demo", "Demo (in this repo)"
+        EXTERNAL = "external", "External (own repository/deployment)"
+
     class Visibility(models.TextChoices):
         PUBLIC = "public", "Public (anonymous)"
         AUTHENTICATED = "authenticated", "Authenticated (logged in)"
@@ -36,7 +40,17 @@ class Project(models.Model):
     title = models.CharField(max_length=120)
     summary = models.TextField(blank=True)
     tags = models.JSONField(default=list, blank=True)
-    url_prefix = models.CharField(max_length=200)
+    url_prefix = models.CharField(max_length=200, blank=True, default="")
+    # kind / external_url / repo_url / embed / case_screenshots are owned by
+    # the declarations (anthology_meta.py, gallery/external/) via sync_projects.
+    kind = models.CharField(
+        max_length=20, choices=Kind.choices, default=Kind.DEMO, editable=False
+    )
+    # Where an external application is served: http(s) URL or site-relative path.
+    external_url = models.CharField(max_length=500, blank=True, default="", editable=False)
+    repo_url = models.URLField(max_length=300, blank=True, default="", editable=False)
+    # True when the embed host page (iframe) is used instead of a redirect.
+    embed = models.BooleanField(default=False, editable=False)
     visibility = models.CharField(
         max_length=20, choices=Visibility.choices, default=Visibility.PUBLIC
     )
@@ -55,6 +69,8 @@ class Project(models.Model):
     case_stack = models.TextField(blank=True, default="", editable=False)
     case_results = models.TextField(blank=True, default="", editable=False)
     case_og_image = models.CharField(max_length=200, blank=True, default="", editable=False)
+    # [(static_path, caption), ...] shown on the case page.
+    case_screenshots = models.JSONField(default=list, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -65,6 +81,30 @@ class Project(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.slug})"
+
+    @property
+    def is_external(self):
+        return self.kind == self.Kind.EXTERNAL
+
+    @property
+    def is_embedded(self):
+        """External applications served over plain http cannot be iframed on an
+        https page, so they always launch by redirect."""
+        return self.is_external and self.embed and not self.external_url.startswith(
+            "http://"
+        )
+
+    @property
+    def entry_url(self):
+        """Where the primary call-to-action points (always a platform path)."""
+        if not self.is_external:
+            return self.url_prefix
+        return f"/embed/{self.slug}/" if self.is_embedded else f"/go/{self.slug}/"
+
+    @property
+    def launch_new_tab(self):
+        """Link-out launches leave the platform, so they open in a new tab."""
+        return self.is_external and not self.is_embedded
 
     @property
     def has_case_study(self):

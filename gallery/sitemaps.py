@@ -31,7 +31,9 @@ class ProjectSitemap(Sitemap):
     changefreq = "weekly"
 
     def items(self):
-        return _public_projects()
+        # External projects leave the site (redirect) or sit behind a sign-in
+        # (embed host); only their case pages are listed, via CaseStudySitemap.
+        return _public_projects().filter(kind=Project.Kind.DEMO)
 
     def location(self, obj):
         return obj.url_prefix

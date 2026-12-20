@@ -13,12 +13,12 @@ MVP 已实现(OpenSpec 变更 `anthology-mvp-foundation`,全量测试通过;架�
 
 - Django 单体,主站用 Django templates,不做前后端分离。apps:
   - `common` —— 权限工具(`project_access_required`)、demo meta 注册(`common.registry`)、`User`(含 `valid_until`)、可复用聊天面板(`common/templates/common/chat_panel.html` + `common/static/common/js/chat.js`)
-  - `gallery` —— 首页 + `Project` 模型 + `sync_projects`
+  - `gallery` —— 首页 + `Project` 模型 + `sync_projects`;`gallery/external/<slug>.py` 声明仓库外的项目(跳转 / 跨源嵌入 / 路径挂载 + 统一登录,见 docs/demo-onboarding.md)
   - `llm_gateway` —— LLM 网关(models/views/upstreams/ratelimit/client)
   - `demos/<name>` —— 每个投标 demo 一个独立 app(`demos/hello_llm` 接入模板;`demos/vosynverse` = VosynVerse 投标 demo,带调性主题层 `vv-theme.css` 与 Peer Play 轮询同步)
 - **demo 隔离铁律**:demo app 只允许依赖 `common` 与 `llm_gateway` 的 client,禁止 demo 之间互相 import。
-- demo 接入协议:app 内声明 `anthology_meta.py`(slug/title/summary/tags/URL 前缀),`manage.py sync_projects` upsert 进 `gallery.Project`;重复运行不得产生重复行。title/summary/tags 以代码声明为准,visibility/授权/is_active 以 DB(admin)为准——代码管"是什么",admin 管"谁能看"。
-- 权限三档 `public` / `authenticated` / `restricted`,统一经 `project_access_required(slug)`,不在各处重复实现权限逻辑。未登录 → 302 登录页并回跳;登录但无权限(含 restricted 直链)→ **404 不泄露存在性**。全站无注册,账号由 admin 发放;`User.valid_until` / `ApiToken.valid_until` 到期即失效(会话由 `common.middleware.ValidUntilMiddleware` 落回匿名)。
+- demo 接入协议:app 内声明 `anthology_meta.py`(slug/title/summary/tags/URL 前缀);仓库外项目在 `gallery/external/` 声明(地址为 https 绝对地址或站内路径 `/ext/<slug>/`,后者经入口 nginx 路径挂载走统一登录)。`manage.py sync_projects` upsert 进 `gallery.Project`(slug 跨两类唯一);重复运行不得产生重复行。title/summary/tags 以代码声明为准,visibility/授权/is_active 以 DB(admin)为准——代码管"是什么",admin 管"谁能看"。
+- 权限三档 `public` / `authenticated` / `restricted`,统一经 `project_access_required(slug)`(或 `ensure_project_access`;路径挂载的外部应用由入口 nginx `auth_request` 调 `/internal/auth/<slug>/`),不在各处重复实现权限逻辑。未登录 → 302 登录页并回跳;登录但无权限(含 restricted 直链)→ **404 不泄露存在性**。全站无注册,账号由 admin 发放;`User.valid_until` / `ApiToken.valid_until` 到期即失效(会话由 `common.middleware.ValidUntilMiddleware` 落回匿名)。
 - 视觉主题:Bootstrap 5.3 dark 本地 vendor(`static/vendor/`)+ `static/theme/css/theme.css`(渐变强调色/卡片 hover/等宽点缀);**不引用任何外部 CDN**;demo 继承 `base.html` 即得统一观感,聊天面板一律复用 chat_panel include。
 - **语言约定(2026-11-29 起)**:所有代码内的客户可见文案(模板、JS 字符串、API/JSON 消息、表单文案、种子内容)与代码注释/标签一律**英文**——Upwork 甲方为英语客户且仓库可能被浏览。README 双语:**默认英文**(README.md),中文镜像在 README.zh-CN.md(两份内容对齐,改动需同步);docs/ 目录下的技术/运维文档、OpenSpec artifacts、AGENTS.md 仍用中文。模型 verbose_name/choices 也已全英,新增模型勿再引入中文。唯一例外:翻译目标语言选择器中 `中文` 为该语言的自名写法,如需统一为 "Chinese" 可随时改。
 

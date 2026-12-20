@@ -110,6 +110,33 @@ nginx -t && nginx -s reload
 curl -fsS https://anthology.lumiq.top/healthz/
 ```
 
+## 路径挂载外部应用与统一登录
+
+把独立部署的应用挂在 `https://anthology.lumiq.top/ext/<slug>/` 下,由平台登录统一把关:访客只有平台账号,应用自身不需要登录。配置在仓库的 `deploy/nginx/bt-panel-ext-app.conf`(不含任何服务器地址),与 `bt-panel-proxy.conf` 一起放进站点 `server {}`(宝塔:站点的扩展目录 `/www/server/panel/vhost/nginx/extension/anthology.lumiq.top/`,面板在 server 块内 include 它;原生 nginx:放进 `anthology.conf` 的 443 server 块)。
+
+```bash
+nginx -V 2>&1 | grep -o http_auth_request_module    # 必须有输出
+```
+
+要点:
+
+- **整段路径受保护**:location 用 `^~ /ext/<slug>/` 前缀匹配。`^~` 让它优先于面板或其它正则 location 的静态文件规则(否则 `/ext/<slug>/static/*` 会从站点根目录读文件而 404,宝塔管理的站点尤其如此)。
+- **鉴权转发**:`auth_request` 对每个请求向应用自身的 `/_anthology_auth/<slug>`(internal,转发到 `127.0.0.1:7991/internal/auth/<slug>/`)发子请求:204 放行、401 → `302 /accounts/login/?next=<原地址>`、403 → 404(不泄露存在性,与全站规则一致)。鉴权端点 `Cache-Control: no-store`,判定实时生效(admin 改授权立即生效)。
+- **上游地址不进仓库**:每个应用一个变量,由服务器本地文件设置,例如扩展目录下的 `ext-upstreams.local.conf`:`set $anthology_ext_tankhop "<上游IP>:<端口>";`。上游一侧只放行本机地址(应用自己的 nginx 做 allow/deny),不要把上游端口裸露在公网。
+- **转发细节**:发往上游的 `Host` 用裸地址(不带域名);`X-Forwarded-Proto` 透传;应用不依赖平台 cookie 时把 `Cookie` 头清空;WebSocket / SSE 应用补 `Upgrade` / `Connection "upgrade"` 头。
+- **可选的鉴权短缓存**(高流量应用才需要):http 级 `proxy_cache_path /var/cache/nginx/auth keys_zone=auth:1m;`,鉴权转发 location 里 `proxy_cache auth; proxy_cache_key "$cookie_sessionid$uri"; proxy_cache_valid 204 10s;`,只缓存放行结果约 10 秒 —— 代价是 admin 撤销授权后最多 10 秒才生效。
+- 应用须支持子路径部署(相对路径或脚本名设置),见 docs/demo-onboarding.md。
+
+应用侧改完、配置放好后:
+
+```bash
+nginx -t && nginx -s reload
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://anthology.lumiq.top/ext/<slug>/     # 未登录:302 到登录页
+curl -s -o /dev/null -w "%{http_code}\n" https://anthology.lumiq.top/internal/auth/<slug>/           # 未登录:401(浏览器登录后应为 204)
+```
+
+登录后直接访问原地址应回到应用页面;已登录但未被授权的账号得到 404。
+
 ## 日常再部署(周频、手动)
 
 ```bash

@@ -36,6 +36,21 @@ class SitemapTests(TestCase):
         self.assertNotIn("/cases/secret/", content)
         self.assertNotIn("/demos/zombie/", content)
 
+    def test_external_project_only_via_case_page(self):
+        Project.objects.create(
+            slug="ext",
+            title="Ext",
+            kind=Project.Kind.EXTERNAL,
+            external_url="/ext/ext/",
+            embed=True,
+            case_problem="p",
+            case_solution="s",
+        )
+        content = self.client.get("/sitemap.xml").content.decode()
+        self.assertIn("/cases/ext/", content)
+        for absent in ("/go/ext/", "/embed/ext/", "/ext/ext/"):
+            self.assertNotIn(absent, content)
+
     def test_case_page_absent_from_sitemap_without_content(self):
         content = self._sitemap_urls()
         self.assertNotIn("/cases/bare/", content)
@@ -50,4 +65,5 @@ class RobotsTests(TestCase):
         self.assertIn("Disallow: /admin/", content)
         self.assertIn("Disallow: /accounts/", content)
         self.assertIn("Disallow: /api/", content)
+        self.assertIn("Disallow: /internal/", content)
         self.assertIn("Sitemap: http://testserver/sitemap.xml", content)

@@ -11,6 +11,37 @@ from django.http import Http404
 from django.shortcuts import redirect
 
 
+ALLOW, LOGIN, DENY = "allow", "login", "deny"
+
+
+def resolve_project_access(request, slug):
+    """Decide access for one slug without turning it into a response.
+
+    Returns ``(project, decision)``: ``project`` is None for a missing or
+    inactive project; the decision is ALLOW, LOGIN (anonymous visitor who
+    could pass after signing in) or DENY.
+    """
+    from gallery.models import Project
+
+    project = Project.objects.filter(slug=slug, is_active=True).first()
+    if project is None:
+        return None, DENY
+
+    if project.visibility == Project.Visibility.PUBLIC:
+        return project, ALLOW
+
+    if not request.user.is_authenticated:
+        return project, LOGIN
+
+    if project.visibility == Project.Visibility.AUTHENTICATED:
+        return project, ALLOW
+
+    # restricted
+    if project.is_authorized(request.user):
+        return project, ALLOW
+    return project, DENY
+
+
 def ensure_project_access(request, slug):
     """Enforce gallery.Project visibility for one slug.
 
@@ -24,26 +55,11 @@ def ensure_project_access(request, slug):
     - restricted: logged-in users granted via admin (users/groups);
       everyone else gets 404.
     """
-    from gallery.models import Project
-
-    try:
-        project = Project.objects.get(slug=slug, is_active=True)
-    except Project.DoesNotExist:
-        raise Http404("No project matches the given slug.")
-
-    if project.visibility == Project.Visibility.PUBLIC:
+    project, decision = resolve_project_access(request, slug)
+    if decision == ALLOW:
         return None
-
-    if not request.user.is_authenticated:
-        login_url = f"/accounts/login/?next={request.get_full_path()}"
-        return redirect(login_url)
-
-    if project.visibility == Project.Visibility.AUTHENTICATED:
-        return None
-
-    # restricted
-    if project.is_authorized(request.user):
-        return None
+    if decision == LOGIN:
+        return redirect(f"/accounts/login/?next={request.get_full_path()}")
     raise Http404("No project matches the given slug.")
 
 

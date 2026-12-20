@@ -225,3 +225,57 @@ a.anth-card,
   padding: 3rem 1rem;
   text-align: center;
 }
+
+/* --- Case-study screenshots --- */
+
+.anth-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.25rem;
+}
+
+.anth-shot {
+  margin: 0;
+}
+
+.anth-shot:first-child {
+  grid-column: 1 / -1;
+}
+
+.anth-shot img {
+  border: 1px solid var(--anth-border);
+  border-radius: 0.9rem;
+}
+
+/* --- Embed host page (standalone layout, no navbar/footer) --- */
+
+.anth-embed {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.anth-embed-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--anth-border);
+  background: var(--anth-surface);
+  flex-shrink: 0;
+}
+
+.anth-embed-bar .anth-embed-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anth-embed-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
