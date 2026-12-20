@@ -7,7 +7,7 @@ defaults are tuned for local development (SQLite, DEBUG on, no providers).
 import json
 import os
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -130,13 +130,23 @@ def _parse_database_url(url):
     parsed = urlparse(url)
     if parsed.scheme not in ("postgres", "postgresql"):
         raise ValueError(f"Unsupported DATABASE_URL scheme: {parsed.scheme}")
+    options = {}
+    # ?sslmode=require (or verify-full, ...) is handed straight to libpq; it
+    # matters whenever the database is reached over the public internet.
+    sslmode = parse_qs(parsed.query).get("sslmode", [""])[0]
+    if sslmode:
+        options["sslmode"] = sslmode
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": parsed.path.lstrip("/"),
-        "USER": parsed.username or "",
-        "PASSWORD": parsed.password or "",
+        "USER": unquote(parsed.username or ""),
+        "PASSWORD": unquote(parsed.password or ""),
         "HOST": parsed.hostname or "",
         "PORT": parsed.port or 5432,
+        "OPTIONS": options,
+        # A remote database pays several round trips per connect; keep one
+        # connection alive per worker thread instead of reconnecting per request.
+        "CONN_MAX_AGE": env_int("DB_CONN_MAX_AGE", 60),
     }
 
 

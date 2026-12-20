@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Server-side deploy: pull, back up SQLite, build, test, deploy, health-check.
+# Server-side deploy: pull, back up the database, build, test, deploy, health-check.
 # Usage: ./deploy.sh
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -26,12 +26,12 @@ git pull --ff-only
 
 BACKUP_PATH=""
 if docker compose ps --status running --services web | grep -qx web; then
-  echo "==> SQLite backup (consistent sqlite3 backup API)"
+  echo "==> database backup (engine-aware, see scripts/backup_db.sh)"
   BACKUP_OUTPUT="$(./scripts/backup_db.sh)"
   echo "$BACKUP_OUTPUT"
   BACKUP_PATH="${BACKUP_OUTPUT#backup written: }"
 else
-  echo "==> web is not running; skipping pre-deploy SQLite backup"
+  echo "==> web is not running; skipping pre-deploy database backup"
 fi
 
 if docker image inspect anthology:latest >/dev/null 2>&1; then
@@ -53,7 +53,7 @@ rollback() {
   else
     echo "No anthology:previous image is available for rollback." >&2
   fi
-  echo "WARNING: container startup may have applied database migrations; image rollback does not restore SQLite." >&2
+  echo "WARNING: container startup may have applied database migrations; image rollback does not restore the database." >&2
   if [[ -n "$BACKUP_PATH" ]]; then
     echo "Pre-deploy backup: $BACKUP_PATH" >&2
   else
@@ -67,8 +67,11 @@ if ! docker compose build web; then
   exit 1
 fi
 
-echo "==> full test suite (SQLite in-memory, does not touch live data)"
-if ! docker compose run --rm web python manage.py test; then
+# `compose run` inherits the service environment, DATABASE_URL included. Pin it
+# to SQLite here so the suite never creates a test_* database on a production
+# PostgreSQL (and keeps running in-memory, without touching live data).
+echo "==> full test suite (in-memory SQLite; the production DATABASE_URL is never touched)"
+if ! docker compose run --rm -e DATABASE_URL="sqlite:////tmp/deploy-tests.sqlite3" web python manage.py test; then
   rollback
   exit 1
 fi
