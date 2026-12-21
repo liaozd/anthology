@@ -348,14 +348,20 @@ class CasePageExternalTests(TestCase):
         self.assertNotContains(response, "Live demo")
 
     def test_screenshots_render_with_captions_and_og_fallback(self):
-        self.case_project(case_screenshots=[["cases/ext/a.png", "First shot"], ["cases/ext/b.png", "Second shot"]])
+        # Real static paths: with manifest storage (DEBUG off in the deploy
+        # container) {% static %} resolves through collectstatic's manifest.
+        shots = [
+            ["cases/daxiao-calls/market-chart.png", "First shot"],
+            ["cases/daxiao-calls/agent-trace.png", "Second shot"],
+        ]
+        self.case_project(case_screenshots=shots)
         response = self.client.get("/cases/ext/")
         html = response.content.decode()
         self.assertIn('alt="First shot"', html)
         self.assertIn('alt="Second shot"', html)
         self.assertEqual(html.count("loading=\"lazy\""), 2)
         self.assertIn("First shot</figcaption>", html)
-        self.assertEqual(response.context["og_image"], "cases/ext/a.png")
+        self.assertEqual(response.context["og_image"], shots[0][0])
 
 
 class ProjectAdminTests(TestCase):

@@ -24,6 +24,9 @@ class CanonicalTests(TestCase):
     def setUp(self):
         make_project("open")
 
+    # Production sets CANONICAL_ORIGIN via env; the fallback only applies when
+    # it is empty, which is exactly what this test exercises.
+    @override_settings(CANONICAL_ORIGIN="")
     def test_fallback_to_request_host(self):
         response = self.client.get("/cases/open/")
         self.assertContains(
