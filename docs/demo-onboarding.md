@@ -65,4 +65,4 @@ add_header Content-Security-Policy "frame-ancestors 'self' https://anthology.lum
 
 ### 路径挂载 + 统一登录(推荐给需要保护本体的应用)
 
-应用须支持子路径部署(相对路径,或 `FORCE_SCRIPT_NAME` 一类的脚本名设置),入口 nginx 按 [docs/deployment.md](deployment.md)「路径挂载外部应用与统一登录」配置。应用自身的 nginx 只放行平台入口机的地址,不再需要独立密码。
+应用须支持子路径部署(相对路径,或 `FORCE_SCRIPT_NAME` 一类的脚本名设置),入口 nginx 按 [docs/deployment.md](deployment.md)「路径挂载外部应用与统一登录」配置。应用侧不再需要独立密码:把上游地址加入应用的 `ALLOWED_HOSTS`(入口 nginx 以裸地址作 Host —— 该网络上域名 Host 会被运营商的备案拦截挡下),并在上游侧只放行平台入口机的地址(主机防火墙的 DOCKER-USER 链:须按连接的原始端口匹配 `conntrack --ctorigdstport` 且只限请求方向 `--ctdir ORIGINAL`,因为 DNAT 之后的包端口已变、回程包共享原始元组;或用应用自己的网关做 allow/deny)。
