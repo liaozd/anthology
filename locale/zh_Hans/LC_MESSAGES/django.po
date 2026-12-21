@@ -1,0 +1,117 @@
+# Anthology simplified Chinese UI translations.
+msgid ""
+msgstr ""
+"Project-Id-Version: Anthology\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-21 22:51+0800\n"
+"PO-Revision-Date: 2026-12-21 00:00+0800\n"
+"Last-Translator: Anthology\n"
+"Language-Team: Anthology\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Hello!"
+msgstr "你好!"
+
+msgid "Say something…"
+msgstr "说点什么…"
+
+msgid "Send"
+msgstr "发送"
+
+msgid "Toggle navigation"
+msgstr "切换导航"
+
+msgid "Projects"
+msgstr "项目"
+
+msgid "Admin"
+msgstr "管理后台"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Sign out"
+msgstr "退出"
+
+msgid "Sign in"
+msgstr "登录"
+
+msgid "Django + unified LLM gateway"
+msgstr "Django 与统一 LLM 网关"
+
+msgid "Anthology case study"
+msgstr "Anthology 案例"
+
+msgid "Case study"
+msgstr "案例"
+
+msgid "Live demo"
+msgstr "在线演示"
+
+msgid "Open demo"
+msgstr "打开演示"
+
+msgid "Source code"
+msgstr "源码"
+
+msgid "The problem"
+msgstr "问题"
+
+msgid "The solution"
+msgstr "方案"
+
+msgid "Stack"
+msgstr "技术栈"
+
+msgid "Results"
+msgstr "成果"
+
+msgid "Screenshots"
+msgstr "截图"
+
+msgid "Try the live demo"
+msgstr "试用在线演示"
+
+msgid "Back to gallery"
+msgstr "返回画廊"
+
+msgid "Open in new tab"
+msgstr "在新标签页打开"
+
+msgid "Anthology — Bid Demo Gallery"
+msgstr "Anthology · 投标演示画廊"
+
+msgid "Bid demo gallery"
+msgstr "投标演示画廊"
+
+msgid ""
+"Each card is a runnable demo built for a client bid, or a standalone project "
+"with its own repository and deployment."
+msgstr "每张卡片都是一个可直接运行的投标 demo,或带有独立仓库与部署的独立项目。"
+
+msgid "Source"
+msgstr "源码"
+
+msgid "No demos yet — the first bid demo will appear here once added."
+msgstr "暂时还没有 demo;首个投标 demo 接入后会显示在这里。"
+
+msgid "Sign in — Anthology"
+msgstr "登录 — Anthology"
+
+msgid ""
+"Accounts are issued by the administrator — this site has no self-"
+"registration."
+msgstr "账号由管理员发放——本站不支持自行注册。"
+
+msgid "Username"
+msgstr "用户名"
+
+msgid "Password"
+msgstr "密码"
+
+#~ msgid "Anthology — Bid demo gallery"
+#~ msgstr "Anthology · 投标演示画廊"

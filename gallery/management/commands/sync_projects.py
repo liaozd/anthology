@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from common.registry import iter_demo_metas, project_url_error
+from common.registry import iter_demo_metas, project_url_error, screenshots_error
 from gallery.external import iter_external_metas
 from gallery.models import Project
 
@@ -26,6 +26,9 @@ class Command(BaseCommand):
             "title": meta.title,
             "summary": meta.summary,
             "tags": list(meta.tags),
+            "title_zh": meta.title_zh,
+            "summary_zh": meta.summary_zh,
+            "tags_zh": list(meta.tags_zh),
             "kind": kind,
             "url_prefix": "" if external else address,
             "external_url": address if external else "",
@@ -39,6 +42,11 @@ class Command(BaseCommand):
             "case_results": case.results if case else "",
             "case_og_image": case.og_image if case else "",
             "case_screenshots": [list(pair) for pair in case.screenshots] if case else [],
+            "case_problem_zh": case.problem_zh if case else "",
+            "case_solution_zh": case.solution_zh if case else "",
+            "case_stack_zh": case.stack_zh if case else "",
+            "case_results_zh": case.results_zh if case else "",
+            "case_screenshots_zh": [list(pair) for pair in case.screenshots_zh] if case else [],
         }
 
     def _collect(self):
@@ -48,6 +56,10 @@ class Command(BaseCommand):
         for meta in iter_demo_metas():
             if not meta.slug or not meta.url_prefix:
                 self._error(meta, "DemoMeta needs both slug and url_prefix")
+                continue
+            case_error = screenshots_error(meta.case_study)
+            if case_error:
+                self._error(meta, case_error)
                 continue
             candidates.append(
                 (meta, self._defaults(meta, Project.Kind.DEMO, meta.url_prefix, meta.repo_url, False))
@@ -69,6 +81,8 @@ class Command(BaseCommand):
             # http iframe as mixed content, so embed only secure targets.
             if meta.embed and meta.url.startswith("http://"):
                 invalid.append("embed=True requires an https URL or a site-relative path")
+            if case_error := screenshots_error(meta.case_study):
+                invalid.append(case_error)
             if invalid:
                 self._error(meta, "; ".join(invalid))
                 continue

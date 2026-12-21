@@ -380,3 +380,6 @@ class ProjectAdminTests(TestCase):
         self.assertIn("under a site path behind the auth endpoint", html)
         # External fields are read-only in the admin.
         self.assertNotIn('name="external_url"', html)
+        # Declared Chinese content is code-owned: no editing entry at all.
+        self.assertNotIn('name="title_zh"', html)
+        self.assertNotIn('name="case_problem_zh"', html)

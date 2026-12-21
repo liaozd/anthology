@@ -18,6 +18,7 @@
 - Django monolith with templates (no frontend build chain), single-VPS Docker Compose deployment
 - OpenAI-compatible LLM gateway: per-project tokens, rate limiting, usage records, upstream routing
 - Three-tier project visibility (`public` / `authenticated` / `restricted`) with admin-issued accounts
+- Bilingual display layer (English / 简体中文) for the platform shell and case content, cookie-selected with an explicit switcher — one URL per page, English SEO metadata and API
 
 ## Documentation
 

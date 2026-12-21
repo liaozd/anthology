@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static i18n %}
 {% block meta %}
   <meta name="description" content="Anthology — a portfolio of runnable bid demos and standalone projects backed by a unified LLM gateway.">
   <meta property="og:type" content="website">
@@ -10,11 +10,11 @@
   <meta name="twitter:description" content="Each card is a runnable demo built for a client bid, or a standalone project with its story.">
   <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'theme/img/og-default.png' %}">
 {% endblock %}
-{% block title %}Anthology — Bid Demo Gallery{% endblock %}
+{% block title %}{% translate "Anthology — Bid Demo Gallery" %}{% endblock %}
 {% block content %}
 <section class="anth-hero">
-  <h1><span class="anth-gradient-text">Anthology</span> · Bid demo gallery</h1>
-  <p class="lead mt-2">Each card is a runnable demo built for a client bid, or a standalone project with its own repository and deployment.</p>
+  <h1><span class="anth-gradient-text">Anthology</span> · {% translate "Bid demo gallery" %}</h1>
+  <p class="lead mt-2">{% translate "Each card is a runnable demo built for a client bid, or a standalone project with its own repository and deployment." %}</p>
 </section>
 
 {% if projects %}
@@ -24,27 +24,27 @@
         <div class="card anth-card anth-card-hover h-100 p-4">
           <div class="d-flex justify-content-between align-items-start gap-2">
             <h2 class="h5 mb-0">
-              <a class="text-reset text-decoration-none" href="{{ project.entry_url }}"{% if project.launch_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ project.title }}</a>
+              <a class="text-reset text-decoration-none" href="{{ project.entry_url }}"{% if project.launch_new_tab %} target="_blank" rel="noopener"{% endif %}>{{ project.localized_title }}</a>
             </h2>
             <span class="anth-tag flex-shrink-0">{{ project.slug }}</span>
           </div>
-          <p class="text-secondary small my-3">{{ project.summary }}</p>
+          <p class="text-secondary small my-3">{{ project.localized_summary }}</p>
           <div class="d-flex gap-2 flex-wrap">
-            {% for tag in project.tags %}
+            {% for tag in project.localized_tags %}
               <span class="anth-tag">{{ tag }}</span>
             {% endfor %}
           </div>
           <div class="d-flex gap-3 flex-wrap mt-3 mt-auto pt-2">
             {% if project.launch_new_tab %}
-              <a class="small link-secondary text-decoration-none" href="{{ project.entry_url }}" target="_blank" rel="noopener">Live demo &nearr;</a>
+              <a class="small link-secondary text-decoration-none" href="{{ project.entry_url }}" target="_blank" rel="noopener">{% translate "Live demo" %} &nearr;</a>
             {% else %}
-              <a class="small link-secondary text-decoration-none" href="{{ project.entry_url }}">Open demo &rarr;</a>
+              <a class="small link-secondary text-decoration-none" href="{{ project.entry_url }}">{% translate "Open demo" %} &rarr;</a>
             {% endif %}
             {% if project.repo_url %}
-              <a class="small link-secondary text-decoration-none" href="{{ project.repo_url }}" target="_blank" rel="noopener">Source &nearr;</a>
+              <a class="small link-secondary text-decoration-none" href="{{ project.repo_url }}" target="_blank" rel="noopener">{% translate "Source" %} &nearr;</a>
             {% endif %}
             {% if project.has_case_study %}
-              <a class="small text-decoration-none" href="{% url 'case-study' project.slug %}">Case study</a>
+              <a class="small text-decoration-none" href="{% url 'case-study' project.slug %}">{% translate "Case study" %}</a>
             {% endif %}
           </div>
         </div>
@@ -53,7 +53,7 @@
   </div>
 {% else %}
   <div class="anth-empty">
-    No demos yet — the first bid demo will appear here once added.
+    {% translate "No demos yet — the first bid demo will appear here once added." %}
   </div>
 {% endif %}
 {% endblock %}

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}{{ project.title }} — Anthology case study{% endblock %}
+{% load static i18n %}
+{% block title %}{{ project.localized_title }} — {% translate "Anthology case study" %}{% endblock %}
 {% block meta %}
   <meta name="description" content="{{ project.case_solution|truncatechars:160 }}">
   <meta property="og:type" content="website">
@@ -16,18 +16,18 @@
 {% block content %}
 <article class="case-study">
   <header class="anth-hero">
-    <p class="small text-secondary mb-1">Case study</p>
-    <h1><span class="anth-gradient-text">{{ project.title }}</span></h1>
-    <p class="lead mt-2">{{ project.summary }}</p>
+    <p class="small text-secondary mb-1">{% translate "Case study" %}</p>
+    <h1><span class="anth-gradient-text">{{ project.localized_title }}</span></h1>
+    <p class="lead mt-2">{{ project.localized_summary }}</p>
     <div class="d-flex gap-2 flex-wrap align-items-center mt-3">
-      {% for tag in project.tags %}<span class="anth-tag">{{ tag }}</span>{% endfor %}
+      {% for tag in project.localized_tags %}<span class="anth-tag">{{ tag }}</span>{% endfor %}
       {% if project.launch_new_tab %}
-        <a class="btn btn-sm btn-anth-primary ms-2" href="{{ project.entry_url }}" target="_blank" rel="noopener">Live demo &nearr;</a>
+        <a class="btn btn-sm btn-anth-primary ms-2" href="{{ project.entry_url }}" target="_blank" rel="noopener">{% translate "Live demo" %} &nearr;</a>
       {% else %}
-        <a class="btn btn-sm btn-anth-primary ms-2" href="{{ project.entry_url }}">Open demo &rarr;</a>
+        <a class="btn btn-sm btn-anth-primary ms-2" href="{{ project.entry_url }}">{% translate "Open demo" %} &rarr;</a>
       {% endif %}
       {% if project.repo_url %}
-        <a class="btn btn-sm btn-outline-secondary" href="{{ project.repo_url }}" target="_blank" rel="noopener">Source code &nearr;</a>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ project.repo_url }}" target="_blank" rel="noopener">{% translate "Source code" %} &nearr;</a>
       {% endif %}
     </div>
   </header>
@@ -35,21 +35,21 @@
   <section class="row g-4 mt-4">
     <div class="col-12 col-md-6">
       <div class="card anth-card h-100 p-4">
-        <h2 class="h6 text-secondary text-uppercase">The problem</h2>
-        <p class="mb-0 mt-2">{{ project.case_problem }}</p>
+        <h2 class="h6 text-secondary text-uppercase">{% translate "The problem" %}</h2>
+        <p class="mb-0 mt-2">{{ project.localized_case_problem }}</p>
       </div>
     </div>
     <div class="col-12 col-md-6">
       <div class="card anth-card h-100 p-4">
-        <h2 class="h6 text-secondary text-uppercase">The solution</h2>
-        <p class="mb-0 mt-2">{{ project.case_solution }}</p>
+        <h2 class="h6 text-secondary text-uppercase">{% translate "The solution" %}</h2>
+        <p class="mb-0 mt-2">{{ project.localized_case_solution }}</p>
       </div>
     </div>
     <div class="col-12 col-md-6">
       <div class="card anth-card h-100 p-4">
-        <h2 class="h6 text-secondary text-uppercase">Stack</h2>
+        <h2 class="h6 text-secondary text-uppercase">{% translate "Stack" %}</h2>
         <div class="d-flex gap-2 flex-wrap mt-3">
-          {% for item in project.case_stack.splitlines %}
+          {% for item in project.localized_case_stack.splitlines %}
             {% if item %}<span class="anth-tag">{{ item }}</span>{% endif %}
           {% endfor %}
         </div>
@@ -57,9 +57,9 @@
     </div>
     <div class="col-12 col-md-6">
       <div class="card anth-card h-100 p-4">
-        <h2 class="h6 text-secondary text-uppercase">Results</h2>
+        <h2 class="h6 text-secondary text-uppercase">{% translate "Results" %}</h2>
         <ul class="mb-0 mt-3 ps-3">
-          {% for item in project.case_results.splitlines %}
+          {% for item in project.localized_case_results.splitlines %}
             {% if item %}<li>{{ item }}</li>{% endif %}
           {% endfor %}
         </ul>
@@ -69,9 +69,9 @@
 
   {% if project.case_screenshots %}
     <section class="mt-5">
-      <h2 class="h5 text-secondary text-uppercase">Screenshots</h2>
+      <h2 class="h5 text-secondary text-uppercase">{% translate "Screenshots" %}</h2>
       <div class="anth-shots mt-3">
-        {% for path, caption in project.case_screenshots %}
+        {% for path, caption in project.localized_case_screenshots %}
           <figure class="anth-shot">
             <img class="img-fluid" src="{% static path %}" alt="{{ caption }}" loading="lazy">
             <figcaption class="small text-secondary mt-2">{{ caption }}</figcaption>
@@ -83,11 +83,11 @@
 
   <p class="mt-4">
     {% if project.launch_new_tab %}
-      <a class="btn btn-anth-primary" href="{{ project.entry_url }}" target="_blank" rel="noopener">Try the live demo &nearr;</a>
+      <a class="btn btn-anth-primary" href="{{ project.entry_url }}" target="_blank" rel="noopener">{% translate "Try the live demo" %} &nearr;</a>
     {% else %}
-      <a class="btn btn-anth-primary" href="{{ project.entry_url }}">Try the live demo &rarr;</a>
+      <a class="btn btn-anth-primary" href="{{ project.entry_url }}">{% translate "Try the live demo" %} &rarr;</a>
     {% endif %}
-    <a class="btn btn-outline-secondary" href="{% url 'home' %}">Back to gallery</a>
+    <a class="btn btn-outline-secondary" href="{% url 'home' %}">{% translate "Back to gallery" %}</a>
   </p>
 </article>
 {% endblock %}

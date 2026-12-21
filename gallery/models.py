@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import get_language
 
 
 class ProjectQuerySet(models.QuerySet):
@@ -71,6 +72,14 @@ class Project(models.Model):
     case_og_image = models.CharField(max_length=200, blank=True, default="", editable=False)
     # [(static_path, caption), ...] shown on the case page.
     case_screenshots = models.JSONField(default=list, blank=True, editable=False)
+    title_zh = models.CharField(max_length=120, blank=True, default="", editable=False)
+    summary_zh = models.TextField(blank=True, default="", editable=False)
+    tags_zh = models.JSONField(default=list, blank=True, editable=False)
+    case_problem_zh = models.TextField(blank=True, default="", editable=False)
+    case_solution_zh = models.TextField(blank=True, default="", editable=False)
+    case_stack_zh = models.TextField(blank=True, default="", editable=False)
+    case_results_zh = models.TextField(blank=True, default="", editable=False)
+    case_screenshots_zh = models.JSONField(default=list, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -110,6 +119,49 @@ class Project(models.Model):
     def has_case_study(self):
         """Whether a case-study page exists for this project (declared in code)."""
         return bool(self.case_problem and self.case_solution)
+
+    @property
+    def active_language(self):
+        return get_language() or settings.LANGUAGE_CODE
+
+    @property
+    def is_zh(self):
+        return self.active_language.startswith("zh")
+
+    def _localized(self, zh_value, en_value):
+        return zh_value if self.is_zh and zh_value else en_value
+
+    @property
+    def localized_title(self):
+        return self._localized(self.title_zh, self.title)
+
+    @property
+    def localized_summary(self):
+        return self._localized(self.summary_zh, self.summary)
+
+    @property
+    def localized_tags(self):
+        return self._localized(self.tags_zh, self.tags)
+
+    @property
+    def localized_case_problem(self):
+        return self._localized(self.case_problem_zh, self.case_problem)
+
+    @property
+    def localized_case_solution(self):
+        return self._localized(self.case_solution_zh, self.case_solution)
+
+    @property
+    def localized_case_stack(self):
+        return self._localized(self.case_stack_zh, self.case_stack)
+
+    @property
+    def localized_case_results(self):
+        return self._localized(self.case_results_zh, self.case_results)
+
+    @property
+    def localized_case_screenshots(self):
+        return self._localized(self.case_screenshots_zh, self.case_screenshots)
 
     def is_authorized(self, user):
         """Whether the user may access this project (restricted tier)."""

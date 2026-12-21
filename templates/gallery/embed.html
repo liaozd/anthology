@@ -1,10 +1,10 @@
-{% load static %}<!doctype html>
-<html lang="en" data-bs-theme="dark">
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>{{ project.title }} — Anthology</title>
+  <title>{{ project.localized_title }} — Anthology</title>
   <link rel="icon" type="image/png" href="{% static 'theme/img/favicon-32.png' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'theme/css/theme.css' %}">
@@ -14,9 +14,9 @@
   <div class="anth-embed-bar">
     <a class="anth-brand text-decoration-none flex-shrink-0" href="{% url 'home' %}">&gt;_ Anthology</a>
     <span class="text-secondary flex-shrink-0">/</span>
-    <span class="anth-embed-title">{{ project.title }}</span>
-    <a class="btn btn-sm btn-outline-secondary flex-shrink-0 ms-auto" href="{% url 'project-launch' project.slug %}" target="_blank" rel="noopener">Open in new tab &nearr;</a>
+    <span class="anth-embed-title">{{ project.localized_title }}</span>
+    <a class="btn btn-sm btn-outline-secondary flex-shrink-0 ms-auto" href="{% url 'project-launch' project.slug %}" target="_blank" rel="noopener">{% translate "Open in new tab" %} &nearr;</a>
   </div>
-  <iframe class="anth-embed-frame" src="{{ project.external_url }}" title="{{ project.title }}" allow="fullscreen; geolocation" allowfullscreen></iframe>
+  <iframe class="anth-embed-frame" src="{{ project.external_url }}" title="{{ project.localized_title }}" allow="fullscreen; geolocation" allowfullscreen></iframe>
 </body>
 </html>

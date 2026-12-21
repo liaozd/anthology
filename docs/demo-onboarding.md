@@ -5,12 +5,23 @@
 1. 在 `demos/` 下新建 app(复制 `demos/hello_llm/` 作为模板),`apps.py` 的 `name` 用 `demos.<slug_下划线>`。
 2. 写 `anthology_meta.py`:`DemoMeta(slug, title, summary, tags, url_prefix="/demos/<slug>/", initial_visibility)`。
 3. (推荐)案例内容:同一文件里声明 `case_study=CaseStudy(problem, solution, stack, results, og_image)`(英文文案;`stack`/`results` 换行分隔;`og_image` 为 static 路径可省略)——声明后自动获得 `/cases/<slug>/` 案例页、Gallery 卡片 "Case study" 入口与 sitemap 收录;不声明则这些都不存在。参考 `demos/hello_llm/anthology_meta.py`。
-4. `demos.<app>.urls` 定义路由,在 `anthology/urls.py` 加一行 `path("demos/<slug>/", include(...))`。
-5. 页面继承 `base.html` 即得平台主题;聊天面板 `{% include "common/chat_panel.html" with endpoint="..." %}` + `chat.js` 直接复用。
-6. 权限:视图加 `@project_access_required("<slug>")`(三档判定统一在 `common/permissions.py`,不要在 demo 里自己写权限)。
-7. LLM 调用:一律经 `llm_gateway.client.stream_chat_completions`(demo 禁止直接调上游;demo 之间禁止互相 import)。
-8. 部署后:admin 里 `sync_projects` 已 upsert 项目 → 按需改可见性/授权 → 创建 `ApiToken`(明文只显示一次)→ 把明文写入 `.env` 的 `<DEMO>_GATEWAY_TOKEN`(如 `HELLO_LLM_GATEWAY_TOKEN`)→ `docker compose up -d`。
-9. 给客户发放:admin 建用户(按需填 `valid_until` 有效期)→ 勾进受限项目的授权用户 → 把链接 + 账号发给客户。
+4. (可选)中文展示内容:同一份声明里补 `title_zh` / `summary_zh` / `tags_zh`,以及 `CaseStudy(problem_zh, solution_zh, stack_zh, results_zh, screenshots_zh)`——**逐字段回退英文**,不声明中文不会影响英文站点;`screenshots_zh` 只在 `screenshots` 基础上替换 caption,图片路径与顺序必须完全一致,否则整条声明被 `sync_projects` 跳过。详见下节「双语声明」。
+5. `demos.<app>.urls` 定义路由,在 `anthology/urls.py` 加一行 `path("demos/<slug>/", include(...))`。
+6. 页面继承 `base.html` 即得平台主题;聊天面板 `{% include "common/chat_panel.html" with endpoint="..." %}` + `chat.js` 直接复用。
+7. 权限:视图加 `@project_access_required("<slug>")`(三档判定统一在 `common/permissions.py`,不要在 demo 里自己写权限)。
+8. LLM 调用:一律经 `llm_gateway.client.stream_chat_completions`(demo 禁止直接调上游;demo 之间禁止互相 import)。
+9. 部署后:admin 里 `sync_projects` 已 upsert 项目 → 按需改可见性/授权 → 创建 `ApiToken`(明文只显示一次)→ 把明文写入 `.env` 的 `<DEMO>_GATEWAY_TOKEN`(如 `HELLO_LLM_GATEWAY_TOKEN`)→ `docker compose up -d`。
+10. 给客户发放:admin 建用户(按需填 `valid_until` 有效期)→ 勾进受限项目的授权用户 → 把链接 + 账号发给客户。
+
+## 双语声明
+
+平台外壳(导航、登录、卡片框架、案例小节标题)走 Django gettext,中文在 `locale/zh_Hans/LC_MESSAGES/django.po`;项目内容来自代码声明与 DB,gettext 管不到,因此用显式的 `_zh` 字段。
+
+- 判定顺序:cookie `anthology_lang`(导航栏 `EN / 中文` 显式切换)→ 浏览器 `Accept-Language` → 默认英文。URL 不变,**没有 `/zh/` 前缀**,canonical / sitemap / OG / JSON-LD / 公开 API 一律英文单 URL。
+- 声明的字段(`anthology_meta.py`、`gallery/external/*.py`):`title_zh`、`summary_zh`、`tags_zh`、`CaseStudy.problem_zh` / `solution_zh` / `stack_zh` / `results_zh` / `screenshots_zh`。全部可选。
+- 回退是**逐字段**的:某项没写中文就显示英文;`tags` 与 `screenshots` 按整个列表回退(不混排),所以 `screenshots_zh` 必须与英文同长度、同顺序、只换 caption。
+- `sync_projects` 把 `_zh` 与英文字段一起 upsert(代码管内容,admin 管可见性);删除声明里的中文会在下次 sync 清空 DB 字段,重复 sync 幂等。
+- demo 内部业务页面与路径挂载的外部应用本体**不在平台翻译范围**——它们自己的界面自己负责。
 
 ## 接入外部项目(独立仓库 / 独立部署)
 
@@ -30,9 +41,15 @@
        initial_visibility="restricted",   # 首次 sync 生效,之后归 admin
        summary="Two sentences a client can judge in ten seconds.",
        tags=("django", "maps"),
+       # 中文展示内容全部可选,逐字段回退英文(见「双语声明」)。
+       title_zh="我的应用",
+       summary_zh="……",
+       tags_zh=("地图",),
        case_study=CaseStudy(
            problem="...", solution="...", stack="A\nB", results="A\nB",
            screenshots=(("cases/my-app/main.png", "The main screen"),),
+           problem_zh="……", solution_zh="……", stack_zh="A\nB", results_zh="A\nB",
+           screenshots_zh=(("cases/my-app/main.png", "主界面"),),
        ),
    )
    ```
@@ -41,7 +58,7 @@
 2. **地址的两种形式**(校验失败的声明会被跳过并说明原因):
    - `https://` 绝对地址:跳转模式(新标签打开,卡片按钮 "Live demo ↗")或跨源嵌入(需 `embed=True` 且目标 https)。
    - 站内路径(以单个 `/` 开头,如 `/ext/my-app/`):应用挂在平台入口 nginx 的子路径下,走统一登录(见下)。`//host`、`/\host`、`http://` 嵌入一律拒绝。
-3. **案例截图**:存 `static/cases/<slug>/`,每张 ≤ 300KB、每个项目 2–4 张,长边 ≤ 1600(PNG 超预算就转 JPEG);caption 用英文,界面是中文时在 caption 里注明。
+3. **案例截图**:存 `static/cases/<slug>/`,每张 ≤ 300KB、每个项目 2–4 张,长边 ≤ 1600(PNG 超预算就转 JPEG);caption 用英文,界面是中文时在 caption 里注明;需要中文说明时按「双语声明」补 `screenshots_zh`(同图同序,只换 caption)。
 4. **可见性与账号**:和 demo 完全一样 —— admin 改 visibility、勾授权用户/组、发账号(`valid_until` 到期即失效)。
 5. (可选)**LLM 网关**:admin 为该项目创建 `ApiToken`,外部项目以 OpenAI 兼容接口 `/api/llm/v1/chat/completions` 接入,token 明文只显示一次。
 6. 部署后:`sync_projects` → 首页出现卡片 → 案例页 `/cases/<slug>/` → `/go/<slug>/` 或 `/embed/<slug>/`。

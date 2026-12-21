@@ -18,6 +18,7 @@
 - Django 单体 + templates,无前端构建链,单 VPS Docker Compose 部署
 - 统一 OpenAI 兼容 LLM 网关:按项目 token、限流、用量记录、上游路由
 - 项目三档可见性(`public` / `authenticated` / `restricted`),账号由 admin 发放
+- 展示层双语(English / 简体中文):平台外壳 + 项目卡片与案例内容,cookie 记忆 + 显式切换;同一页面单一 URL,SEO 元数据与 API 保持英文
 
 ## 文档(渐进式披露)
 

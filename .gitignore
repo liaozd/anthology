@@ -7,6 +7,8 @@ __pycache__/
 db.sqlite3
 data/
 staticfiles/
+# Compiled message catalogs (Dockerfile builder / `manage.py compilemessages`)
+*.mo
 
 # Environment & secrets
 .env
