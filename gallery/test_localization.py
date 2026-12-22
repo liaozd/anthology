@@ -1,4 +1,5 @@
 """Platform shell translation and English SEO/API-boundary rendering."""
+import re
 from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
@@ -183,12 +184,22 @@ class EnglishSeoBoundaryTests(TestCase):
         self.project.case_solution_zh = "中文方案说明。"
         self.project.save()
 
+    def _canonical(self, response):
+        """Canonical URL as rendered (origin comes from CANONICAL_ORIGIN env)."""
+        return re.search(
+            r'<link rel="canonical" href="([^"]+)"', response.content.decode()
+        ).group(1)
+
     def test_canonical_and_social_metadata_stay_english(self):
+        canonical = self._canonical(self.client.get("/cases/open/"))
+        self.assertTrue(canonical.endswith("/cases/open/"))
+        self.assertNotIn("/zh/", canonical)
+
         self.client.cookies["anthology_lang"] = "zh-hans"
         response = self.client.get("/cases/open/")
         self.assertContains(response, 'lang="zh-hans"')
         self.assertContains(response, "中文方案说明。")
-        self.assertContains(response, 'href="http://testserver/cases/open/"')
+        self.assertEqual(self._canonical(response), canonical)
         self.assertContains(response, 'property="og:title" content="Open — Anthology case study"')
         self.assertContains(response, 'name="description" content="The solution narrative."')
         self.assertContains(response, 'name="twitter:title" content="Open — Anthology case study"')
