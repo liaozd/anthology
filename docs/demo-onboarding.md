@@ -83,3 +83,17 @@ add_header Content-Security-Policy "frame-ancestors 'self' https://anthology.lum
 ### 路径挂载 + 统一登录(推荐给需要保护本体的应用)
 
 应用须支持子路径部署(相对路径,或 `FORCE_SCRIPT_NAME` 一类的脚本名设置),入口 nginx 按 [docs/deployment.md](deployment.md)「路径挂载外部应用与统一登录」配置。应用侧不再需要独立密码:把上游地址加入应用的 `ALLOWED_HOSTS`(入口 nginx 以裸地址作 Host —— 该网络上域名 Host 会被运营商的备案拦截挡下),并在上游侧只放行平台入口机的地址(主机防火墙的 DOCKER-USER 链:须按连接的原始端口匹配 `conntrack --ctorigdstport` 且只限请求方向 `--ctdir ORIGINAL`,因为 DNAT 之后的包端口已变、回程包共享原始元组;或用应用自己的网关做 allow/deny)。
+
+### 静态页 demo(最快接入)
+
+零后端的纯静态页面(单文件 HTML、内联 CSS/JS、无构建链)不必写成 Django app,也不必单独部署:整包放进 `static/demos/<slug>/`,配一份外部项目声明即可,`./deploy.sh` 一次上线 —— 构建时 collectstatic 收走文件,容器入口自动 `sync_projects` 出卡片。不动路由、不动 nginx(入口 nginx 已把 `/static/` 一并转给容器内 whitenoise)。
+
+1. 页面放入 `static/demos/<slug>/`(入口文件建议命名 `index.html`;HTML 引用自身目录内资源用相对路径)。
+2. 声明 `gallery/external/<slug_下划线>.py`,`url` 指向入口 HTML 的站内路径(如 `/static/demos/<slug>/index.html`),`initial_visibility="public"`。
+3. `./deploy.sh` → 卡片出现,入口经 `/go/<slug>/` 302 到页面;直链即 `https://anthology.lumiq.top/static/demos/<slug>/<page>.html`。
+
+边界(参考 `gallery/external/datong_shuidao.py`):
+
+- **只有 public 可选**:admin 改可见性只会藏卡片与跳转入口,`/static/` 文件地址本身恒公开。需要非公开的页面请走常规 demo app(`project_access_required`)。
+- 不进 sitemap(外部项目本就不进);URL 带 `/static/demos/` 前缀,介意则日后迁移到带权限的静态页视图。
+- 服务器上不上传任何文件,页面随仓库走;下线 = 删目录 + 删声明。
