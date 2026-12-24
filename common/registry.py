@@ -40,6 +40,11 @@ class DemoMeta:
     url_prefix: str = ""
     initial_visibility: str = "public"
     repo_url: str = ""
+    # Extra card links as (label, address) pairs, e.g. a mobile-only page.
+    # Addresses follow the same rules as external urls (http(s) or a
+    # site-relative path); `links_zh` replaces the whole list for zh.
+    links: tuple = field(default_factory=tuple)
+    links_zh: tuple = field(default_factory=tuple)
     case_study: CaseStudy | None = None
     title_zh: str = ""
     summary_zh: str = ""
@@ -64,6 +69,9 @@ class ExternalProjectMeta:
     repo_url: str = ""
     embed: bool = False
     initial_visibility: str = "public"
+    # Extra card links as (label, address) pairs, same rules as `url`.
+    links: tuple = field(default_factory=tuple)
+    links_zh: tuple = field(default_factory=tuple)
     case_study: CaseStudy | None = None
     title_zh: str = ""
     summary_zh: str = ""

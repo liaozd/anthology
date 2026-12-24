@@ -43,6 +43,9 @@
             {% if project.repo_url %}
               <a class="small link-secondary text-decoration-none" href="{{ project.repo_url }}" target="_blank" rel="noopener">{% translate "Source" %} &nearr;</a>
             {% endif %}
+            {% for link in project.link_targets %}
+              <a class="small link-secondary text-decoration-none" href="{{ link.url }}"{% if link.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ link.label }}</a>
+            {% endfor %}
             {% if project.has_case_study %}
               <a class="small text-decoration-none" href="{% url 'case-study' project.slug %}">{% translate "Case study" %}</a>
             {% endif %}

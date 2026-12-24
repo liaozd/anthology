@@ -19,6 +19,19 @@ class Command(BaseCommand):
             self.style.ERROR(f"Declaration {meta.slug!r} ({meta.title!r}): {reason}; skipped.")
         )
 
+    def _links_error(self, meta):
+        """Why `links`/`links_zh` cannot be used as card links, or "" if valid."""
+        for label, address in meta.links:
+            if not label:
+                return "link labels must not be empty"
+            if message := project_url_error(address):
+                return f"link {address!r}: {message}"
+        if meta.links_zh and len(meta.links_zh) != len(meta.links):
+            # Like screenshots_zh, the translated list mirrors the English one;
+            # a mismatched count would silently desync the labels.
+            return "links_zh must have the same number of entries as links"
+        return ""
+
     def _defaults(self, meta, kind, address, repo_url, embed):
         case = meta.case_study or None
         external = kind == Project.Kind.EXTERNAL
@@ -29,6 +42,8 @@ class Command(BaseCommand):
             "title_zh": meta.title_zh,
             "summary_zh": meta.summary_zh,
             "tags_zh": list(meta.tags_zh),
+            "links": [list(pair) for pair in meta.links],
+            "links_zh": [list(pair) for pair in meta.links_zh],
             "kind": kind,
             "url_prefix": "" if external else address,
             "external_url": address if external else "",
@@ -61,6 +76,9 @@ class Command(BaseCommand):
             if case_error:
                 self._error(meta, case_error)
                 continue
+            if links_error := self._links_error(meta):
+                self._error(meta, links_error)
+                continue
             candidates.append(
                 (meta, self._defaults(meta, Project.Kind.DEMO, meta.url_prefix, meta.repo_url, False))
             )
@@ -83,6 +101,8 @@ class Command(BaseCommand):
                 invalid.append("embed=True requires an https URL or a site-relative path")
             if case_error := screenshots_error(meta.case_study):
                 invalid.append(case_error)
+            if links_error := self._links_error(meta):
+                invalid.append(links_error)
             if invalid:
                 self._error(meta, "; ".join(invalid))
                 continue

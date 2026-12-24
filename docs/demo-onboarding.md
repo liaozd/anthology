@@ -89,7 +89,7 @@ add_header Content-Security-Policy "frame-ancestors 'self' https://anthology.lum
 零后端的纯静态页面(单文件 HTML、内联 CSS/JS、无构建链)不必写成 Django app,也不必单独部署:整包放进 `static/demos/<slug>/`,配一份外部项目声明即可,`./deploy.sh` 一次上线 —— 构建时 collectstatic 收走文件,容器入口自动 `sync_projects` 出卡片。不动路由、不动 nginx(入口 nginx 已把 `/static/` 一并转给容器内 whitenoise)。
 
 1. 页面放入 `static/demos/<slug>/`(入口文件建议命名 `index.html`;HTML 引用自身目录内资源用相对路径)。
-2. 声明 `gallery/external/<slug_下划线>.py`,`url` 指向入口 HTML 的站内路径(如 `/static/demos/<slug>/index.html`),`initial_visibility="public"`。
+2. 声明 `gallery/external/<slug_下划线>.py`,`url` 指向入口 HTML 的站内路径(如 `/static/demos/<slug>/index.html`),`initial_visibility="public"`。多入口(如手机版专页)用 `links=(("Mobile demo", "/static/demos/<slug>/mobile.html"),)` 加可选 `links_zh`(条数须与 `links` 一致,整组回退)。
 3. `./deploy.sh` → 卡片出现,入口经 `/go/<slug>/` 302 到页面;直链即 `https://anthology.lumiq.top/static/demos/<slug>/<page>.html`。
 
 边界(参考 `gallery/external/datong_shuidao.py`):

@@ -75,6 +75,9 @@ class Project(models.Model):
     title_zh = models.CharField(max_length=120, blank=True, default="", editable=False)
     summary_zh = models.TextField(blank=True, default="", editable=False)
     tags_zh = models.JSONField(default=list, blank=True, editable=False)
+    # Extra card links [(label, address), ...] declared in code via sync_projects.
+    links = models.JSONField(default=list, blank=True, editable=False)
+    links_zh = models.JSONField(default=list, blank=True, editable=False)
     case_problem_zh = models.TextField(blank=True, default="", editable=False)
     case_solution_zh = models.TextField(blank=True, default="", editable=False)
     case_stack_zh = models.TextField(blank=True, default="", editable=False)
@@ -142,6 +145,18 @@ class Project(models.Model):
     @property
     def localized_tags(self):
         return self._localized(self.tags_zh, self.tags)
+
+    @property
+    def localized_links(self):
+        return self._localized(self.links_zh, self.links)
+
+    @property
+    def link_targets(self):
+        """The declared links with a per-link new-tab flag for http(s) targets."""
+        return [
+            {"label": label, "url": url, "new_tab": url.startswith("http")}
+            for label, url in self._localized(self.links_zh, self.links)
+        ]
 
     @property
     def localized_case_problem(self):

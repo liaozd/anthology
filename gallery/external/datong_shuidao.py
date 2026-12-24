@@ -17,6 +17,10 @@ META = ProjectMeta(
         "desktop as a pitch beside a phone frame."
     ),
     tags=("static", "mobile-web", "travel", "frontend-only"),
+    # The pitch page is responsive; the mobile page is the clean phone-only
+    # entry to send to clients.
+    links=(("Mobile demo", "/static/demos/datong-shuidao/mobile.html"),),
+    links_zh=(("手机版演示", "/static/demos/datong-shuidao/mobile.html"),),
     title_zh="水到 · 大同 — AI 城市伴游(静态演示)",
     summary_zh=(
         "大同旅游纯前端演示:必吃 / 必玩 / 必购 / 必住精选,一张替你想好的行程单,"
